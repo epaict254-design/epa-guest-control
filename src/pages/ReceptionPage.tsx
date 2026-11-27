@@ -1,0 +1,318 @@
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Building, CheckCircle, RotateCcw, Users, Watch } from 'lucide-react';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
+import { Textarea } from '@/components/ui/Input';
+import { toast } from '@/components/ui/Toast';
+import { getSupabaseClient } from '@/lib/supabase/client';
+import { useAuthStore } from '@/services/auth';
+import {
+  clearReceptionVisit,
+  listPendingReceptionItems,
+  listPersonalItemsInCustody,
+  listReceptionVisits,
+  undoReceptionVisitClearance,
+} from '@/services/reception';
+import { cn } from '@/utils/helpers';
+
+const arrivalTimeFormat = new Intl.DateTimeFormat('en-KE', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Africa/Nairobi',
+});
+
+export function ReceptionPage() {
+  const queryClient = useQueryClient();
+  const { user, profile } = useAuthStore();
+  const [clearingVisitId, setClearingVisitId] = useState<string | null>(null);
+  const [clearReason, setClearReason] = useState('');
+  const [clearError, setClearError] = useState('');
+  const [savingVisitId, setSavingVisitId] = useState<string | null>(null);
+  const insideQuery = useQuery({
+    queryKey: ['reception', 'visitors', 'inside'],
+    queryFn: () => listReceptionVisits({ status: 'inside' }),
+  });
+  const recentQuery = useQuery({
+    queryKey: ['reception', 'visitors', 'recent'],
+    queryFn: () => listReceptionVisits({ limit: 5 }),
+  });
+  const pendingItemsQuery = useQuery({
+    queryKey: ['reception', 'staff-items', 'pending'],
+    queryFn: listPendingReceptionItems,
+  });
+  const personalItemsQuery = useQuery({
+    queryKey: ['reception', 'personal-items', 'in-custody'],
+    queryFn: listPersonalItemsInCustody,
+  });
+
+  useEffect(() => {
+    if (!user) return;
+    const client = getSupabaseClient();
+    const channel = client
+      .channel(`reception-operations-${user.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, () => {
+        void queryClient.invalidateQueries({ queryKey: ['reception', 'visitors'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_items' }, () => {
+        void queryClient.invalidateQueries({ queryKey: ['reception', 'staff-items'] });
+        void queryClient.invalidateQueries({ queryKey: ['reception', 'personal-items'] });
+      })
+      .subscribe();
+
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [queryClient, user]);
+
+  const insideVisitors = insideQuery.data ?? [];
+  const expectedAtDesk = insideVisitors.filter((visitor) => !visitor.isResident);
+  const elsewhere = insideVisitors.filter((visitor) => visitor.isResident);
+  const hasError = [
+    insideQuery.error,
+    recentQuery.error,
+    pendingItemsQuery.error,
+    personalItemsQuery.error,
+  ].some(Boolean);
+  const firstError = [
+    insideQuery.error,
+    recentQuery.error,
+    pendingItemsQuery.error,
+    personalItemsQuery.error,
+  ].find((error) => error instanceof Error);
+  const canClearVisits = profile?.role === 'receptionist' || profile?.role === 'manager';
+
+  const finishClearVisit = async (visitId: string, reason: string | null) => {
+    setSavingVisitId(visitId);
+    try {
+      await clearReceptionVisit(visitId, reason);
+      await queryClient.invalidateQueries({ queryKey: ['reception', 'visitors'] });
+      setClearingVisitId(null);
+      setClearReason('');
+      setClearError('');
+      toast.success('Visitor cleared', 'The visit is now ready for gate release.');
+    } catch (error) {
+      toast.error('Could not clear visitor', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setSavingVisitId(null);
+    }
+  };
+
+  const handleClearVisit = (visitId: string) => {
+    if (profile?.role === 'manager') {
+      setClearingVisitId(visitId);
+      setClearReason('');
+      setClearError('');
+      return;
+    }
+    void finishClearVisit(visitId, null);
+  };
+
+  const handleUndoClearance = async (visitId: string) => {
+    setSavingVisitId(visitId);
+    try {
+      await undoReceptionVisitClearance(visitId);
+      await queryClient.invalidateQueries({ queryKey: ['reception', 'visitors'] });
+      toast.success('Clearance undone', 'The visit is back on the active list.');
+    } catch (error) {
+      toast.error('Could not undo clearance', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setSavingVisitId(null);
+    }
+  };
+
+  const submitManagerClearance = () => {
+    const reason = clearReason.trim();
+    if (!reason) {
+      setClearError('A reason is required for a manager override.');
+      return;
+    }
+    if (clearingVisitId) void finishClearVisit(clearingVisitId, reason);
+  };
+
+  const stats = [
+    { label: 'Expected at Desk', count: expectedAtDesk.length, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Elsewhere in Hotel', count: elsewhere.length, icon: Building, color: 'text-secondary', bg: 'bg-secondary/10' },
+    { label: 'Pending Staff Items', count: pendingItemsQuery.data ?? 0, icon: AlertTriangle, color: 'text-warning', bg: 'bg-warning/10' },
+    { label: 'Personal Items in Custody', count: personalItemsQuery.data ?? 0, icon: Watch, color: 'text-success', bg: 'bg-success/10' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-text-primary">Reception Dashboard</h1>
+          <p className="text-text-secondary">Manage visitor arrivals and monitor active visits</p>
+        </div>
+        <Badge variant="primary" dot>Receptionist</Badge>
+      </div>
+
+      {hasError && (
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-danger">
+          Reception data could not be loaded: {firstError instanceof Error ? firstError.message : 'Please retry or contact an administrator.'}
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.label} className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-text-secondary">{stat.label}</p>
+                <p className="text-2xl font-bold text-text-primary">
+                  {insideQuery.isPending && stat.label.includes('Desk') ? '…' : stat.count}
+                </p>
+              </div>
+              <div className={cn('flex h-12 w-12 items-center justify-center rounded-xl', stat.bg)}>
+                <stat.icon className={cn('h-6 w-6', stat.color)} />
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">Visitor Clearance Board</h2>
+          </CardHeader>
+          <CardContent className="grid gap-6 sm:grid-cols-2">
+            {[
+              { title: 'Expected at Desk', visitors: expectedAtDesk },
+              { title: 'Elsewhere in Hotel', visitors: elsewhere },
+            ].map(({ title, visitors }) => (
+              <section key={title} aria-label={title}>
+                <h3 className="mb-3 font-medium">{title}</h3>
+                {insideQuery.isPending ? (
+                  <p className="text-sm text-text-secondary">Loading visitors…</p>
+                ) : visitors.length === 0 ? (
+                  <p className="text-sm text-text-secondary">No active visitors.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {visitors.map((visitor) => (
+                      <li key={visitor.id} className="flex items-start justify-between gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50">
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{visitor.fullName}</p>
+                          <p className="text-sm text-text-secondary">
+                            {visitor.hostName || visitor.purposeId.replace(/_/g, ' ')}
+                            {visitor.vehiclePlate ? ` · ${visitor.vehiclePlate}` : ''}
+                          </p>
+                          <span className="text-xs text-text-secondary">
+                            {arrivalTimeFormat.format(visitor.checkedInAt)}
+                          </span>
+                        </div>
+                        {canClearVisits && (
+                          <Button
+                            size="sm"
+                            loading={savingVisitId === visitor.id}
+                            disabled={savingVisitId !== null}
+                            leftIcon={<CheckCircle className="h-4 w-4" />}
+                            onClick={() => handleClearVisit(visitor.id)}
+                          >
+                            Clear
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <h2 className="text-lg font-semibold">Recent Arrivals</h2>
+          </CardHeader>
+          <CardContent>
+            {recentQuery.isPending ? (
+              <p className="text-sm text-text-secondary">Loading recent arrivals…</p>
+            ) : recentQuery.data?.length ? (
+              <ul className="space-y-3">
+                {recentQuery.data.map((visitor) => (
+                  <li key={visitor.id} className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{visitor.fullName}</p>
+                      <p className="truncate text-sm text-text-secondary">
+                        {visitor.hostName || visitor.purposeId.replace(/_/g, ' ')}
+                        {visitor.vehiclePlate ? ` · ${visitor.vehiclePlate}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <Badge variant={visitor.status === 'inside' ? 'primary' : visitor.status === 'cleared' ? 'success' : 'gray'} dot>
+                        {visitor.status}
+                      </Badge>
+                      <span className="text-xs text-text-secondary">
+                        {arrivalTimeFormat.format(visitor.checkedInAt)}
+                      </span>
+                    </div>
+                    {canClearVisits && visitor.status === 'cleared' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        loading={savingVisitId === visitor.id}
+                        disabled={savingVisitId !== null}
+                        leftIcon={<RotateCcw className="h-4 w-4" />}
+                        onClick={() => void handleUndoClearance(visitor.id)}
+                      >
+                        Undo
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-text-secondary">No arrival records yet.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Modal
+        isOpen={clearingVisitId !== null}
+        onClose={() => {
+          if (savingVisitId === null) {
+            setClearingVisitId(null);
+            setClearReason('');
+            setClearError('');
+          }
+        }}
+        title="Manager clearance override"
+        size="sm"
+        closeOnOverlayClick={savingVisitId === null}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-text-secondary">
+            Record why this visit is being cleared as a manager override.
+          </p>
+          <Textarea
+            label="Override reason"
+            value={clearReason}
+            onChange={(event) => setClearReason(event.target.value)}
+            error={clearError}
+            maxLength={500}
+            required
+          />
+          <div className="flex justify-end gap-3">
+            <Button
+              variant="ghost"
+              disabled={savingVisitId !== null}
+              onClick={() => setClearingVisitId(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              loading={clearingVisitId !== null && savingVisitId === clearingVisitId}
+              onClick={submitManagerClearance}
+            >
+              Clear visit
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

@@ -1,0 +1,381 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function getUserRole() {
+      return getUserData().role;
+    }
+    
+    function isRole(role) {
+      return getUserRole() == role;
+    }
+    
+    function hasAnyRole(roles) {
+      return getUserRole() in roles;
+    }
+    
+    function isGateOfficer() {
+      return isRole('gate_officer');
+    }
+    
+    function isReceptionist() {
+      return isRole('receptionist');
+    }
+    
+    function isSupervisor() {
+      return isRole('supervisor');
+    }
+    
+    function isManager() {
+      return isRole('manager');
+    }
+    
+    function isIctAdmin() {
+      return isRole('ict_admin');
+    }
+    
+    function isOperationalStaff() {
+      return hasAnyRole(['gate_officer', 'receptionist', 'supervisor']);
+    }
+    
+    function isManagement() {
+      return hasAnyRole(['manager', 'ict_admin']);
+    }
+    
+    function isAuthorizedForCollection(collection) {
+      return hasAnyRole(['manager', 'ict_admin']) || 
+        (collection == 'visitors' && hasAnyRole(['gate_officer', 'receptionist'])) ||
+        (collection == 'staffItemRequests' && hasAnyRole(['gate_officer', 'supervisor'])) ||
+        (collection == 'personalStaffItems' && isGateOfficer()) ||
+        (collection == 'shiftHandovers' && isOperationalStaff()) ||
+        (collection == 'handoverNotes' && isOperationalStaff());
+    }
+    
+    function getDeviceId() {
+      return request.resource.data.deviceId == resource.data.deviceId || 
+        request.resource.data.deviceId != null;
+    }
+    
+    function isValidTransition(collection, oldStatus, newStatus) {
+      if (collection == 'visitors') {
+        return (oldStatus == 'inside' && newStatus in ['cleared', 'cancelled']) ||
+          (oldStatus == 'cleared' && newStatus in ['inside', 'left']) ||
+          (oldStatus == 'left' && newStatus == 'left') ||
+          (oldStatus == 'cancelled' && newStatus == 'cancelled');
+      }
+      if (collection == 'staffItemRequests') {
+        return (oldStatus == 'pending' && newStatus in ['authorised', 'rejected']) ||
+          (oldStatus == 'authorised' && newStatus == 'released') ||
+          (oldStatus == 'rejected' && newStatus == 'rejected') ||
+          (oldStatus == 'released' && newStatus == 'released');
+      }
+      if (collection == 'personalStaffItems') {
+        return oldStatus == 'in_custody' && newStatus == 'handed_back';
+      }
+      if (collection == 'shiftHandovers') {
+        return oldStatus in ['pending', 'in_progress'] && newStatus in ['in_progress', 'completed', 'overdue'];
+      }
+      return false;
+    }
+    
+    function canTransitionVisitor(newStatus) {
+      return isReceptionist() && resource.data.status in ['inside', 'cleared'] && 
+        ((resource.data.status == 'inside' && newStatus in ['cleared', 'cancelled']) ||
+         (resource.data.status == 'cleared' && newStatus in ['inside', 'left']));
+    }
+    
+    function canReleaseVisitor() {
+      return isGateOfficer() && resource.data.status == 'cleared';
+    }
+    
+    function canCancelVisitor() {
+      return isReceptionist() || isManager();
+    }
+    
+    function canAuthoriseStaffItem() {
+      return isSupervisor() && request.auth.uid != resource.data.requesterUid;
+    }
+    
+    function canReleaseStaffItem() {
+      return isGateOfficer() && resource.data.status == 'authorised';
+    }
+    
+    function canHandBackPersonalItem() {
+      return isGateOfficer() && resource.data.status == 'in_custody';
+    }
+    
+    function createAuditLog(action, targetCollection, targetDocId, before, after) {
+      return {
+        actorUid: request.auth.uid,
+        actorRole: getUserRole(),
+        actorName: getUserData().displayName,
+        action: action,
+        targetCollection: targetCollection,
+        targetDocId: targetDocId,
+        beforeSnapshot: before,
+        afterSnapshot: after,
+        timestamp: request.time,
+        deviceId: request.resource.data.deviceId,
+      };
+    }
+
+    // Users collection - read own profile, ict_admin manages all
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isManagement());
+      allow create: if isSignedIn() && isIctAdmin() && request.auth.uid != userId;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isIctAdmin());
+      allow delete: if false; // Never delete users
+    }
+
+    // Departments - read by all operational, write by ict_admin
+    match /departments/{deptId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+    }
+
+    // Visit Purposes - read by all operational, write by ict_admin
+    match /visitPurposes/{purposeId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+    }
+
+    // Arrival Modes - read by all operational, write by ict_admin
+    match /arrivalModes/{modeId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+    }
+
+    // Item Categories - read by all operational, write by ict_admin
+    match /itemCategories/{categoryId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+    }
+
+    // Visitors - core operational collection
+    match /visitors/{visitorId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      
+      // Gate officers create arrivals
+      allow create: if isSignedIn() && isGateOfficer() && 
+        request.resource.data.status == 'inside' &&
+        request.resource.data.checkedInBy == request.auth.uid &&
+        request.resource.data.deviceId != null &&
+        request.resource.data.createdAt == request.time;
+      
+      // Receptionists can update notes, mark cleared, undo clear (before release)
+      // Gate officers can release (cleared -> left)
+      // Receptionists/Managers can cancel (inside -> cancelled)
+      allow update: if isSignedIn() && (
+        // Update visit notes (receptionist)
+        (isReceptionist() && 
+         resource.data.status == 'inside' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visitNotes', 'updatedAt', 'isResident', 'residentRoom', 'hostName', 'hostRoom', 'hostDepartmentId'])) ||
+        
+        // Mark cleared (receptionist)
+        (isReceptionist() && 
+         resource.data.status == 'inside' && 
+         request.resource.data.status == 'cleared' &&
+         request.resource.data.clearedBy == request.auth.uid &&
+         request.resource.data.clearedAt == request.time) ||
+         
+        // Undo clear (receptionist, before gate release)
+        (isReceptionist() && 
+         resource.data.status == 'cleared' && 
+         request.resource.data.status == 'inside' &&
+         request.resource.data.clearedBy == null &&
+         request.resource.data.clearedAt == null) ||
+         
+        // Release visitor (gate officer)
+        (isGateOfficer() && 
+         resource.data.status == 'cleared' && 
+         request.resource.data.status == 'left' &&
+         request.resource.data.releasedBy == request.auth.uid &&
+         request.resource.data.releasedAt == request.time &&
+         request.resource.data.itemsCarriedIn == resource.data.itemsCarriedIn) ||
+         
+        // Cancel visitor (receptionist or manager)
+        ((isReceptionist() || isManager()) && 
+         resource.data.status == 'inside' && 
+         request.resource.data.status == 'cancelled' &&
+         request.resource.data.cancelledBy == request.auth.uid &&
+         request.resource.data.cancelledAt == request.time &&
+         request.resource.data.cancelReason != null)
+      );
+      
+      allow delete: if false; // Never delete visitors
+    }
+
+    // Staff Item Requests
+    match /staffItemRequests/{requestId} {
+      allow read: if isSignedIn() && (isGateOfficer() || isSupervisor() || isManagement());
+      
+      // Any operational staff can create requests
+      allow create: if isSignedIn() && isOperationalStaff() && 
+        request.resource.data.status == 'pending' &&
+        request.resource.data.requesterUid == request.auth.uid &&
+        request.resource.data.requesterName == getUserData().displayName &&
+        request.resource.data.deviceId != null &&
+        request.resource.data.createdAt == request.time;
+      
+      // Supervisors can authorise/reject (not own), Gate officers can release authorised
+      allow update: if isSignedIn() && (
+        // Authorise (supervisor, not own request)
+        (isSupervisor() && 
+         resource.data.status == 'pending' && 
+         request.resource.data.status == 'authorised' &&
+         request.resource.data.authorisedBy == request.auth.uid &&
+         request.resource.data.authorisedAt == request.time &&
+         resource.data.requesterUid != request.auth.uid) ||
+         
+        // Reject (supervisor, not own request)
+        (isSupervisor() && 
+         resource.data.status == 'pending' && 
+         request.resource.data.status == 'rejected' &&
+         request.resource.data.rejectedBy == request.auth.uid &&
+         request.resource.data.rejectedAt == request.time &&
+         request.resource.data.rejectedReason != null &&
+         resource.data.requesterUid != request.auth.uid) ||
+         
+        // Release (gate officer)
+        (isGateOfficer() && 
+         resource.data.status == 'authorised' && 
+         request.resource.data.status == 'released' &&
+         request.resource.data.releasedBy == request.auth.uid &&
+         request.resource.data.releasedAt == request.time)
+      );
+      
+      allow delete: if false;
+    }
+
+    // Personal Staff Items
+    match /personalStaffItems/{itemId} {
+      allow read: if isSignedIn() && isGateOfficer();
+      
+      // Gate officers log personal items on arrival
+      allow create: if isSignedIn() && isGateOfficer() && 
+        request.resource.data.status == 'in_custody' &&
+        request.resource.data.loggedInBy == request.auth.uid &&
+        request.resource.data.deviceId != null &&
+        request.resource.data.createdAt == request.time;
+      
+      // Gate officers hand back at exit
+      allow update: if isSignedIn() && isGateOfficer() && 
+        resource.data.status == 'in_custody' && 
+        request.resource.data.status == 'handed_back' &&
+        request.resource.data.handedBackBy == request.auth.uid &&
+        request.resource.data.handedBackAt == request.time;
+      
+      allow delete: if false;
+    }
+
+    // Shift Handovers
+    match /shiftHandovers/{handoverId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      
+      // System creates scheduled handovers (via scheduled function)
+      allow create: if isSignedIn() && isManagement() && 
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+      
+      // Outgoing/incoming staff update notes and acknowledgements
+      allow update: if isSignedIn() && isOperationalStaff() && (
+        // Outgoing adds notes
+        (request.auth.uid == resource.data.outgoingUid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['outgoingNotes', 'outgoingAcknowledgedAt', 'updatedAt'])) ||
+        
+        // Incoming adds notes and acknowledges
+        (request.auth.uid == resource.data.incomingUid &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['incomingNotes', 'incomingAcknowledgedAt', 'updatedAt'])) ||
+         
+        // Status transitions
+        (hasAnyRole(['gate_officer', 'receptionist']) &&
+         resource.data.shiftType == (isGateOfficer() ? 'gate' : 'reception') &&
+         (
+           (resource.data.status == 'pending' && request.resource.data.status == 'in_progress' && request.resource.data.startedAt == request.time) ||
+           (resource.data.status == 'in_progress' && request.resource.data.status == 'completed' && request.resource.data.completedAt == request.time && request.resource.data.incomingAcknowledgedAt != null)
+         ))
+      );
+      
+      allow delete: if false;
+    }
+
+    // Handover Notes
+    match /handoverNotes/{noteId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      
+      // Operational staff can create notes for their shift handover
+      allow create: if isSignedIn() && isOperationalStaff() && 
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.authorName == getUserData().displayName &&
+        request.resource.data.authorRole == getUserRole() &&
+        request.resource.data.createdAt == request.time;
+      
+      // Author or incoming staff can acknowledge
+      allow update: if isSignedIn() && (
+        (request.auth.uid == resource.data.authorUid && 
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isAcknowledged', 'acknowledgedBy', 'acknowledgedAt'])) ||
+        (request.auth.uid == get(/databases/$(database)/documents/shiftHandovers/$(resource.data.shiftHandoverId)).data.incomingUid &&
+         request.resource.data.isAcknowledged == true &&
+         request.resource.data.acknowledgedBy == request.auth.uid &&
+         request.resource.data.acknowledgedAt == request.time)
+      );
+      
+      allow delete: if false;
+    }
+
+    // Audit Logs - append only, no updates/deletes for anyone
+    match /auditLogs/{logId} {
+      allow read: if isSignedIn() && isManagement();
+      allow create: if isSignedIn() && 
+        request.resource.data.actorUid == request.auth.uid &&
+        request.resource.data.actorRole == getUserRole() &&
+        request.resource.data.timestamp == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Blacklist - read by gate, write by management
+    match /blacklist/{entryId} {
+      allow read: if isSignedIn() && isGateOfficer();
+      allow write: if isSignedIn() && isManagement();
+    }
+
+    // Devices - read by all, write by ict_admin
+    match /devices/{deviceId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+      allow create: if isSignedIn() && 
+        request.resource.data.id == request.auth.uid &&
+        request.resource.data.createdAt == request.time;
+    }
+
+    // Settings - read by all operational, write by ict_admin
+    match /settings/{settingId} {
+      allow read: if isSignedIn() && isOperationalStaff();
+      allow write: if isSignedIn() && isIctAdmin();
+    }
+
+    // Notifications - read own, create by system/functions
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && 
+        (request.auth.uid in resource.data.targetUids || getUserRole() in resource.data.targetRoles);
+      allow create: if false; // Only via callable functions
+      allow update: if isSignedIn() && request.auth.uid in resource.data.targetUids &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readBy']);
+      allow delete: if false;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
