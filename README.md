@@ -1,5 +1,4 @@
 # epa-guest-control
-
 Staff & Guest Clearance Control System
 
 A PWA for managing visitor access, staff item control, and shift handovers at Epashikino Resort & Spa, Nakuru, Kenya.
