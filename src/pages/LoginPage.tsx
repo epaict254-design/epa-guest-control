@@ -40,10 +40,10 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-8">
-      <main className="w-full max-w-[760px] animate-scale-in">
-        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl md:grid-cols-2">
+      <main className="w-full max-w-[880px] animate-scale-in">
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl md:min-h-[460px] md:grid-cols-2">
           {/* Left: Login Form */}
-          <div className="flex flex-col justify-center p-6 sm:p-8">
+          <div className="flex flex-col justify-center p-7 sm:p-10">
             <div className="flex flex-col items-center text-center md:items-start md:text-left">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white p-1.5 shadow-xs">
                 <img src="/epashikino-logo.png" alt="Epashikino Resort & Spa logo" className="h-full w-full object-contain" />
@@ -105,14 +105,14 @@ export function LoginPage() {
           </div>
 
           {/* Right: Faded Resort Image with Crisp Pop-Out Text */}
-          <div className="relative hidden overflow-hidden bg-primary-dark md:flex md:flex-col md:justify-between md:p-7">
+          <div className="relative hidden overflow-hidden bg-primary-dark md:flex md:flex-col md:justify-between md:p-8">
             <img
-              src="/images/epashikino-grounds.jpg"
-              alt="Epashikino Resort & Spa grounds"
-              className="absolute inset-0 h-full w-full object-cover opacity-55"
+              src="/images/epashikino-evening.jpg"
+              alt="Epashikino Resort & Spa at dusk"
+              className="absolute inset-0 h-full w-full object-cover opacity-65"
             />
             <div
-              className="absolute inset-0 bg-gradient-to-t from-primary-dark/95 via-primary-dark/65 to-primary-dark/50"
+              className="absolute inset-0 bg-gradient-to-t from-primary-dark/90 via-primary-dark/55 to-primary-dark/40"
               aria-hidden="true"
             />
 
