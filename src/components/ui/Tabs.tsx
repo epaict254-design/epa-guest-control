@@ -9,44 +9,67 @@ export interface TabsProps {
 }
 
 export function Tabs({ tabs, activeTab, onChange, className, variant = 'underline' }: TabsProps) {
-  const tabClasses = {
-    default: 'tab',
-    pills: 'inline-flex min-h-11 max-w-full items-center px-3 py-2 rounded-lg text-left text-sm font-medium transition-colors',
-    underline: 'tab',
-  };
-
-  const activeTabClasses = {
-    default: 'tab-active',
-    pills: 'bg-primary text-white',
-    underline: 'tab-active',
-  };
+  const isPills = variant === 'pills';
 
   return (
-    <div className={cn('flex min-w-0 flex-wrap gap-1', variant === 'default' && 'border-b border-border', className)} role="tablist">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          aria-controls={`${tab.id}-panel`}
-          id={`${tab.id}-trigger`}
-          onClick={() => onChange(tab.id)}
-          className={cn(
-            tabClasses[variant],
-            activeTab === tab.id ? activeTabClasses[variant] : '',
-            variant === 'pills' && 'whitespace-normal hover:bg-gray-100 dark:hover:bg-gray-800',
-            variant === 'underline' && 'border-b-2'
-          )}
-        >
-          {tab.icon && <span className="mr-2 flex shrink-0 items-center">{tab.icon}</span>}
-          <span className="min-w-0">{tab.label}</span>
-          {tab.count !== undefined && (
-            <span className={cn('ml-2 shrink-0 whitespace-nowrap px-1.5 py-0.5 text-xs rounded-full', activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-gray-100 dark:bg-gray-800 text-text-secondary')}>
-              {tab.count}
-            </span>
-          )}
-        </button>
-      ))}
+    <div className="-mx-1 min-w-0 overflow-x-auto px-1 scrollbar-none">
+      <div
+        className={cn(
+          'flex w-max min-w-full gap-1',
+          isPills ? 'rounded-xl border border-border bg-surface p-1 shadow-xs sm:w-fit sm:min-w-0' : 'border-b border-border',
+          className,
+          'flex-nowrap'
+        )}
+        role="tablist"
+      >
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`${tab.id}-panel`}
+              id={`${tab.id}-trigger`}
+              onClick={() => onChange(tab.id)}
+              className={cn(
+                'inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium transition-all duration-150',
+                isPills
+                  ? cn(
+                      'rounded-lg px-3.5 py-2',
+                      isActive
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
+                    )
+                  : cn(
+                      '-mb-px border-b-2 px-3 py-2.5',
+                      isActive
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-text-secondary hover:border-border-strong hover:text-text-primary'
+                    )
+              )}
+            >
+              {tab.icon && <span className="flex shrink-0 items-center" aria-hidden="true">{tab.icon}</span>}
+              <span>{tab.label}</span>
+              {tab.count !== undefined && (
+                <span
+                  className={cn(
+                    'min-w-5 rounded-full px-1.5 py-0.5 text-center text-[11px] leading-none font-semibold tabular-nums',
+                    isActive && isPills
+                      ? 'bg-white/20 text-white'
+                      : isActive
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-surface-hover text-text-secondary'
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

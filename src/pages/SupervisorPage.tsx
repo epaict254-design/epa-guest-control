@@ -64,7 +64,7 @@ export function SupervisorPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Supervisor Dashboard</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Supervisor Dashboard</h1>
           <p className="text-text-secondary">Review staff-issued item requests</p>
         </div>
         <Badge variant="secondary" dot>Supervisor</Badge>

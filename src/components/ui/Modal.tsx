@@ -72,11 +72,12 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md', c
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border-strong sm:hidden" aria-hidden="true" />
         {(title || showCloseButton) && (
           <div className="modal-header">
             {title && <h2 id="modal-title" className="text-lg font-semibold text-text-primary">{title}</h2>}
             {showCloseButton && (
-              <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-text-muted transition-colors" aria-label="Close">
+              <button type="button" onClick={onClose} className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             )}
@@ -106,8 +107,8 @@ export function ConfirmDialog({ isOpen, onClose, onConfirm, title, message, conf
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
       <p className="text-text-secondary">{message}</p>
       <div className="modal-footer">
-        <button onClick={onClose} disabled={loading} className="btn btn-ghost">{cancelText}</button>
-        <button onClick={onConfirm} disabled={loading} className={variant === 'danger' ? 'btn-danger' : 'btn-primary'}>
+        <button type="button" onClick={onClose} disabled={loading} className="btn btn-ghost">{cancelText}</button>
+        <button type="button" onClick={onConfirm} disabled={loading} className={cn('btn', variant === 'danger' ? 'btn-danger' : 'btn-primary')}>
           {loading ? 'Processing...' : confirmText}
         </button>
       </div>

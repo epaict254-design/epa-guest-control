@@ -70,7 +70,7 @@ export function ManagerPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Manager Dashboard</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Manager Dashboard</h1>
           <p className="text-text-secondary">Live reports, exceptions, and audit overview</p>
         </div>
         <Badge variant="secondary" dot>Manager</Badge>
@@ -196,7 +196,7 @@ export function ManagerPage() {
             {auditQuery.isPending ? <p className="text-sm text-text-secondary">Loading audit log…</p> : (
               <div className="space-y-2">
                 {(auditQuery.data ?? []).map((entry) => (
-                  <div key={entry.id} className="flex flex-col gap-2 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50 sm:flex-row sm:items-center">
+                  <div key={entry.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface-muted p-3 sm:flex-row sm:items-center">
                     <span className="text-xs text-text-muted sm:w-40">{dateFormat.format(new Date(entry.at))}</span>
                     <span className="font-mono text-xs text-text-muted sm:w-28">{entry.actor_id?.slice(0, 8) ?? 'System'}</span>
                     <Badge variant="gray">{entry.action}</Badge>

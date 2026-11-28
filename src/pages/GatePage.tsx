@@ -477,7 +477,7 @@ export function GatePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Gate Control</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Gate Control</h1>
           <p className="text-text-secondary">Record arrivals, verify release checklists, and control staff items</p>
         </div>
         <Badge variant="primary" dot>{profile?.displayName || 'Gate Officer'}</Badge>
@@ -589,7 +589,7 @@ export function GatePage() {
                     <Badge variant="success" dot>Cleared by reception</Badge>
                   </div>
                   {visit.plate_no && (
-                    <p className="rounded-lg bg-gray-50 p-3 font-mono text-lg dark:bg-gray-800/50">
+                    <p className="rounded-xl border border-border bg-surface-muted p-3 font-mono text-lg">
                       Vehicle plate: <strong>{visit.plate_no}</strong>
                     </p>
                   )}
