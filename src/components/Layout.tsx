@@ -26,7 +26,7 @@ const navigation = [
   { name: 'Supervisor', description: 'Item approvals', href: '/supervisor', icon: ClipboardCheck, roles: ['supervisor', 'manager', 'ict_admin'] },
   { name: 'Manager', description: 'Reports & audit', href: '/manager', icon: ChartColumn, roles: ['manager', 'ict_admin'] },
   { name: 'Admin', description: 'Staff & devices', href: '/admin', icon: Settings, roles: ['ict_admin'] },
-  { name: 'Handover', description: 'Shift notes', href: '/handover', icon: ArrowLeftRight, roles: ['gate_officer', 'receptionist', 'manager', 'ict_admin'] },
+  { name: 'Shift Handover', description: 'Shift notes', href: '/handover', icon: ArrowLeftRight, roles: ['gate_officer', 'receptionist', 'manager', 'ict_admin'] },
 ];
 
 const todayFormat = new Intl.DateTimeFormat('en-KE', {

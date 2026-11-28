@@ -460,7 +460,7 @@ export function GatePage() {
 
   const tabs = [
     { id: 'arrival', label: 'New Arrival', icon: <Users className="h-4 w-4" /> },
-    { id: 'release', label: 'Visitor Release', icon: <ClipboardCheck className="h-4 w-4" />, count: releasedVisitors.length },
+    { id: 'release', label: 'Visitor Exit', icon: <ClipboardCheck className="h-4 w-4" />, count: releasedVisitors.length },
     { id: 'items', label: 'Staff Items', icon: <PackageCheck className="h-4 w-4" />, count: pendingItems.length + authorisedItems.length + personalItems.length },
   ];
 
@@ -487,7 +487,7 @@ export function GatePage() {
             />
           </div>
           <Badge variant={devicesQuery.isError ? 'danger' : selectedDevice ? 'success' : 'warning'} dot>
-            {devicesQuery.isError ? 'Device list unavailable' : selectedDevice ? 'Gate device ready' : 'Device registration required'}
+            {devicesQuery.isError ? 'Device list unavailable' : selectedDevice ? 'Device connected' : 'Device registration required'}
           </Badge>
           {devicesQuery.isError && <p role="alert" className="w-full text-sm text-danger">{messageOf(devicesQuery.error)}</p>}
           {!devicesQuery.isPending && !devicesQuery.isError && mainGateDevices.length === 0 && (
