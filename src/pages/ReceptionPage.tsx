@@ -1,18 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Building, CheckCircle, RotateCcw, Users, Watch } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
-import { Textarea } from '@/components/ui/Input';
+import { Select, Textarea } from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
 import { getSupabaseClient } from '@/lib/supabase/client';
 import { useAuthStore } from '@/services/auth';
 import {
+  RECEPTION_SHIFT_OFFICERS,
+  useReceptionistStore,
+  type ReceptionShiftOfficer,
+} from '@/services/shiftOfficer';
+import {
   clearReceptionVisit,
   listPendingReceptionItems,
   listPersonalItemsInCustody,
+  listReceptionDevices,
   listReceptionVisits,
   undoReceptionVisitClearance,
 } from '@/services/reception';
@@ -27,10 +33,18 @@ const arrivalTimeFormat = new Intl.DateTimeFormat('en-KE', {
 export function ReceptionPage() {
   const queryClient = useQueryClient();
   const { user, profile } = useAuthStore();
+  const { receptionist, hydrateForUser, setReceptionist } = useReceptionistStore();
+  const receptionistRef = useRef<HTMLSelectElement>(null);
+  const [receptionistReminder, setReceptionistReminder] = useState(false);
+  const [deviceId, setDeviceId] = useState('');
   const [clearingVisitId, setClearingVisitId] = useState<string | null>(null);
   const [clearReason, setClearReason] = useState('');
   const [clearError, setClearError] = useState('');
   const [savingVisitId, setSavingVisitId] = useState<string | null>(null);
+  const devicesQuery = useQuery({
+    queryKey: ['reception', 'devices'],
+    queryFn: listReceptionDevices,
+  });
   const insideQuery = useQuery({
     queryKey: ['reception', 'visitors', 'inside'],
     queryFn: () => listReceptionVisits({ status: 'inside' }),
@@ -47,6 +61,10 @@ export function ReceptionPage() {
     queryKey: ['reception', 'personal-items', 'in-custody'],
     queryFn: listPersonalItemsInCustody,
   });
+
+  useEffect(() => {
+    hydrateForUser(user?.id ?? null);
+  }, [hydrateForUser, user?.id]);
 
   useEffect(() => {
     if (!user) return;
@@ -67,6 +85,9 @@ export function ReceptionPage() {
     };
   }, [queryClient, user]);
 
+  const receptionDevices = devicesQuery.data ?? [];
+  const selectedDeviceId = deviceId || (receptionDevices.length === 1 ? receptionDevices[0].id : '');
+  const selectedDevice = receptionDevices.find((device) => device.id === selectedDeviceId);
   const insideVisitors = insideQuery.data ?? [];
   const expectedAtDesk = insideVisitors.filter((visitor) => !visitor.isResident);
   const elsewhere = insideVisitors.filter((visitor) => visitor.isResident);
@@ -86,8 +107,16 @@ export function ReceptionPage() {
 
   const finishClearVisit = async (visitId: string, reason: string | null) => {
     setSavingVisitId(visitId);
+    const attributionParts = [
+      receptionist ? `Receptionist: ${receptionist}` : null,
+      selectedDevice ? `Device: ${selectedDevice.name}` : null,
+    ].filter(Boolean);
+    const attributionSuffix = attributionParts.length > 0 ? attributionParts.join(' · ') : null;
+    const finalReason = reason
+      ? (attributionSuffix ? `${reason} (${attributionSuffix})` : reason)
+      : attributionSuffix;
     try {
-      await clearReceptionVisit(visitId, reason);
+      await clearReceptionVisit(visitId, finalReason);
       await queryClient.invalidateQueries({ queryKey: ['reception', 'visitors'] });
       setClearingVisitId(null);
       setClearReason('');
@@ -101,6 +130,16 @@ export function ReceptionPage() {
   };
 
   const handleClearVisit = (visitId: string) => {
+    if (!receptionist) {
+      setReceptionistReminder(true);
+      toast.warning(
+        'Select receptionist',
+        'Choose Esther, Sarena, Maryann, or Monicah from the Receptionist dropdown above.',
+      );
+      receptionistRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      receptionistRef.current?.focus();
+      return;
+    }
     if (profile?.role === 'manager') {
       setClearingVisitId(visitId);
       setClearReason('');
@@ -146,8 +185,48 @@ export function ReceptionPage() {
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Reception Dashboard</h1>
           <p className="text-text-secondary">Manage visitor arrivals and monitor active visits</p>
         </div>
-        <Badge variant="primary" dot>Receptionist</Badge>
+        <Badge variant="primary" dot>
+          {profile?.displayName || 'Receptionist'}
+          {receptionist ? ` · ${receptionist}` : ''}
+        </Badge>
       </div>
+
+      <Card>
+        <CardContent className="flex flex-wrap items-end gap-4">
+          <div className="min-w-[200px] flex-1">
+            <Select
+              label="Reception device"
+              value={selectedDeviceId}
+              onChange={(event) => setDeviceId(event.target.value)}
+              options={receptionDevices.map((device) => ({ value: device.id, label: device.name }))}
+              placeholder="Select registered reception device"
+              disabled={devicesQuery.isPending || receptionDevices.length === 0}
+            />
+          </div>
+          <div className="min-w-[200px] flex-1">
+            <Select
+              ref={receptionistRef}
+              label="Receptionist"
+              value={receptionist}
+              onChange={(event) => {
+                setReceptionist(user?.id ?? null, event.target.value as ReceptionShiftOfficer | '');
+                setReceptionistReminder(false);
+              }}
+              options={RECEPTION_SHIFT_OFFICERS.map((name) => ({ value: name, label: name }))}
+              placeholder="Select receptionist"
+              className={cn(receptionistReminder && !receptionist && 'border-warning ring-4 ring-warning/20')}
+            />
+          </div>
+          <Badge variant={devicesQuery.isError ? 'danger' : selectedDevice ? 'success' : 'warning'} dot>
+            {devicesQuery.isError ? 'Device list unavailable' : selectedDevice ? 'Device connected' : 'Device registration required'}
+          </Badge>
+          {receptionistReminder && !receptionist && (
+            <p role="alert" className="w-full text-sm text-warning">
+              Please select the active receptionist (Esther, Sarena, Maryann, or Monicah) before clearing a visitor.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       {hasError && (
         <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-danger">

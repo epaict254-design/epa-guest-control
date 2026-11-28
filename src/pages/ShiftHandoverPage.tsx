@@ -8,7 +8,14 @@ import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import { toast } from '@/components/ui/Toast';
 import { useAuthStore } from '@/services/auth';
-import { GATE_SHIFT_OFFICERS, useShiftOfficerStore, type GateShiftOfficer } from '@/services/shiftOfficer';
+import {
+  GATE_SHIFT_OFFICERS,
+  RECEPTION_SHIFT_OFFICERS,
+  useReceptionistStore,
+  useShiftOfficerStore,
+  type GateShiftOfficer,
+  type ReceptionShiftOfficer,
+} from '@/services/shiftOfficer';
 import {
   acknowledgeHandoverNote,
   acknowledgeShiftHandover,
@@ -32,6 +39,11 @@ export function ShiftHandoverPage() {
   const queryClient = useQueryClient();
   const { profile, user } = useAuthStore();
   const { officer: activeShiftOfficer, hydrateForUser, clearOfficer } = useShiftOfficerStore();
+  const {
+    receptionist: activeReceptionist,
+    hydrateForUser: hydrateReceptionistForUser,
+    clearReceptionist,
+  } = useReceptionistStore();
   const isManager = profile?.role === 'manager' || profile?.role === 'ict_admin';
   const defaultDepartment: HandoverDepartment = profile?.role === 'gate_officer' ? 'gate' : 'reception';
   const [department, setDepartment] = useState<HandoverDepartment>(defaultDepartment);
@@ -39,18 +51,26 @@ export function ShiftHandoverPage() {
   const [shiftStart, setShiftStart] = useState(() => toLocalInputValue(new Date(Date.now() - 15 * 60_000)));
   const [shiftEnd, setShiftEnd] = useState(() => toLocalInputValue(new Date(Date.now() + 8 * 60 * 60_000)));
   const [handoverOfficer, setHandoverOfficer] = useState<GateShiftOfficer | ''>('');
+  const [handoverReceptionist, setHandoverReceptionist] = useState<ReceptionShiftOfficer | ''>('');
   const [noteBody, setNoteBody] = useState('');
   const [notePriority, setNotePriority] = useState<HandoverNote['priority']>('normal');
 
   useEffect(() => {
     hydrateForUser(user?.id ?? null);
-  }, [hydrateForUser, user?.id]);
+    hydrateReceptionistForUser(user?.id ?? null);
+  }, [hydrateForUser, hydrateReceptionistForUser, user?.id]);
 
   useEffect(() => {
     if (department === 'gate' && activeShiftOfficer && !handoverOfficer) {
       setHandoverOfficer(activeShiftOfficer);
     }
   }, [department, activeShiftOfficer, handoverOfficer]);
+
+  useEffect(() => {
+    if (department === 'reception' && activeReceptionist && !handoverReceptionist) {
+      setHandoverReceptionist(activeReceptionist);
+    }
+  }, [department, activeReceptionist, handoverReceptionist]);
 
   const handoversQuery = useQuery({
     queryKey: ['handover', department, 'shifts'],
@@ -70,15 +90,19 @@ export function ShiftHandoverPage() {
   const createShiftMutation = useMutation({
     mutationFn: () => createShiftHandover(department, new Date(shiftStart).toISOString(), new Date(shiftEnd).toISOString()),
     onSuccess: async () => {
+      const signedOutBy = department === 'gate' ? handoverOfficer : handoverReceptionist;
       if (department === 'gate') {
         clearOfficer(user?.id ?? null);
         setHandoverOfficer('');
+      } else {
+        clearReceptionist(user?.id ?? null);
+        setHandoverReceptionist('');
       }
       await invalidateHandover();
       toast.success(
         'Shift signed out',
-        handoverOfficer
-          ? `Shift handover saved for ${handoverOfficer}. Active gate shift officer has been reset.`
+        signedOutBy
+          ? `Shift handover saved for ${signedOutBy}. Active ${department === 'gate' ? 'shift officer' : 'receptionist'} has been reset.`
           : 'The live operational snapshot has been saved for the incoming staff member.',
       );
     },
@@ -216,7 +240,7 @@ export function ShiftHandoverPage() {
             <CardHeader><h2 className="font-semibold">Sign out this shift</h2></CardHeader>
             <CardContent>
               <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                {department === 'gate' && (
+                {department === 'gate' ? (
                   <div className="sm:col-span-3 md:max-w-xs">
                     <Select
                       label="Outgoing shift officer"
@@ -224,6 +248,16 @@ export function ShiftHandoverPage() {
                       onChange={(event) => setHandoverOfficer(event.target.value as GateShiftOfficer | '')}
                       placeholder="Select shift officer"
                       options={GATE_SHIFT_OFFICERS.map((name) => ({ value: name, label: name }))}
+                    />
+                  </div>
+                ) : (
+                  <div className="sm:col-span-3 md:max-w-xs">
+                    <Select
+                      label="Outgoing receptionist"
+                      value={handoverReceptionist}
+                      onChange={(event) => setHandoverReceptionist(event.target.value as ReceptionShiftOfficer | '')}
+                      placeholder="Select receptionist"
+                      options={RECEPTION_SHIFT_OFFICERS.map((name) => ({ value: name, label: name }))}
                     />
                   </div>
                 )}

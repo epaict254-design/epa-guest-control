@@ -1,5 +1,22 @@
 import { getSupabaseClient } from '@/lib/supabase/client';
 
+export interface ReceptionDevice {
+  id: string;
+  name: string;
+  location: 'main_gate' | 'reception';
+}
+
+export async function listReceptionDevices(): Promise<ReceptionDevice[]> {
+  const { data, error } = await getSupabaseClient()
+    .from('devices')
+    .select('id, name, location')
+    .eq('location', 'reception')
+    .eq('active', true)
+    .order('name');
+  if (error) throw error;
+  return data ?? [];
+}
+
 export interface ReceptionVisit {
   id: string;
   fullName: string;

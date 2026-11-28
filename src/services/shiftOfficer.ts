@@ -3,31 +3,39 @@ import { create } from 'zustand';
 export const GATE_SHIFT_OFFICERS = ['Anthony', 'Joel', 'John', 'Alex'] as const;
 export type GateShiftOfficer = (typeof GATE_SHIFT_OFFICERS)[number];
 
-const STORAGE_PREFIX = 'epa_gate_shift_officer_';
+export const RECEPTION_SHIFT_OFFICERS = ['Esther', 'Sarena', 'Maryann', 'Monicah'] as const;
+export type ReceptionShiftOfficer = (typeof RECEPTION_SHIFT_OFFICERS)[number];
 
-function isValidOfficer(value: string | null): value is GateShiftOfficer {
-  return value !== null && (GATE_SHIFT_OFFICERS as readonly string[]).includes(value);
+const GATE_STORAGE_PREFIX = 'epa_gate_shift_officer_';
+const RECEPTION_STORAGE_PREFIX = 'epa_reception_shift_officer_';
+
+function isValidFromList<T extends string>(value: string | null, list: readonly T[]): value is T {
+  return value !== null && (list as readonly string[]).includes(value);
 }
 
-export function readStoredShiftOfficer(uid: string): GateShiftOfficer | '' {
+function readStoredValue<T extends string>(prefix: string, uid: string, list: readonly T[]): T | '' {
   try {
-    const raw = localStorage.getItem(`${STORAGE_PREFIX}${uid}`);
-    return isValidOfficer(raw) ? raw : '';
+    const raw = localStorage.getItem(`${prefix}${uid}`);
+    return isValidFromList(raw, list) ? raw : '';
   } catch {
     return '';
   }
 }
 
-function writeStoredShiftOfficer(uid: string, officer: GateShiftOfficer | ''): void {
+function writeStoredValue(prefix: string, uid: string, value: string): void {
   try {
-    if (officer) {
-      localStorage.setItem(`${STORAGE_PREFIX}${uid}`, officer);
+    if (value) {
+      localStorage.setItem(`${prefix}${uid}`, value);
     } else {
-      localStorage.removeItem(`${STORAGE_PREFIX}${uid}`);
+      localStorage.removeItem(`${prefix}${uid}`);
     }
   } catch {
     // Ignore storage quota errors
   }
+}
+
+export function readStoredShiftOfficer(uid: string): GateShiftOfficer | '' {
+  return readStoredValue(GATE_STORAGE_PREFIX, uid, GATE_SHIFT_OFFICERS);
 }
 
 interface ShiftOfficerState {
@@ -50,11 +58,43 @@ export const useShiftOfficerStore = create<ShiftOfficerState>((set, get) => ({
     set({ uid, officer: readStoredShiftOfficer(uid) });
   },
   setOfficer: (uid, officer) => {
-    if (uid) writeStoredShiftOfficer(uid, officer);
+    if (uid) writeStoredValue(GATE_STORAGE_PREFIX, uid, officer);
     set({ uid, officer });
   },
   clearOfficer: (uid) => {
-    if (uid) writeStoredShiftOfficer(uid, '');
+    if (uid) writeStoredValue(GATE_STORAGE_PREFIX, uid, '');
     set({ uid, officer: '' });
+  },
+}));
+
+interface ReceptionistState {
+  uid: string | null;
+  receptionist: ReceptionShiftOfficer | '';
+  hydrateForUser: (uid: string | null) => void;
+  setReceptionist: (uid: string | null, receptionist: ReceptionShiftOfficer | '') => void;
+  clearReceptionist: (uid: string | null) => void;
+}
+
+export const useReceptionistStore = create<ReceptionistState>((set, get) => ({
+  uid: null,
+  receptionist: '',
+  hydrateForUser: (uid) => {
+    if (!uid) {
+      set({ uid: null, receptionist: '' });
+      return;
+    }
+    if (get().uid === uid) return;
+    set({
+      uid,
+      receptionist: readStoredValue(RECEPTION_STORAGE_PREFIX, uid, RECEPTION_SHIFT_OFFICERS),
+    });
+  },
+  setReceptionist: (uid, receptionist) => {
+    if (uid) writeStoredValue(RECEPTION_STORAGE_PREFIX, uid, receptionist);
+    set({ uid, receptionist });
+  },
+  clearReceptionist: (uid) => {
+    if (uid) writeStoredValue(RECEPTION_STORAGE_PREFIX, uid, '');
+    set({ uid, receptionist: '' });
   },
 }));
