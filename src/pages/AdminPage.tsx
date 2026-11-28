@@ -180,7 +180,7 @@ export function AdminPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">ICT Administration</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">ICT Administration</h1>
           <p className="text-text-secondary">Manage staff access, devices, and persisted system settings</p>
         </div>
         <Badge variant="secondary" dot>ICT Admin</Badge>

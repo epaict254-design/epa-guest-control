@@ -143,7 +143,7 @@ export function ReceptionPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Reception Dashboard</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Reception Dashboard</h1>
           <p className="text-text-secondary">Manage visitor arrivals and monitor active visits</p>
         </div>
         <Badge variant="primary" dot>Receptionist</Badge>
@@ -192,7 +192,7 @@ export function ReceptionPage() {
                 ) : (
                   <ul className="space-y-2">
                     {visitors.map((visitor) => (
-                      <li key={visitor.id} className="flex items-start justify-between gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50">
+                      <li key={visitor.id} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface-muted p-3">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{visitor.fullName}</p>
                           <p className="text-sm text-text-secondary">
@@ -233,7 +233,7 @@ export function ReceptionPage() {
             ) : recentQuery.data?.length ? (
               <ul className="space-y-3">
                 {recentQuery.data.map((visitor) => (
-                  <li key={visitor.id} className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50">
+                  <li key={visitor.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted p-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{visitor.fullName}</p>
                       <p className="truncate text-sm text-text-secondary">

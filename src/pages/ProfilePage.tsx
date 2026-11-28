@@ -50,7 +50,7 @@ export function ProfilePage() {
     <div className="space-y-6 max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Profile & Settings</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Profile & Settings</h1>
           <p className="text-text-secondary">Manage your account and preferences</p>
         </div>
       </div>
@@ -119,7 +119,7 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="p-4 bg-surface-muted rounded-lg">
                 <h4 className="font-medium mb-2">Shared-device security</h4>
                 <p className="text-sm text-text-muted">Sign out when leaving a shared device. Automatic inactivity locking is not configured.</p>
               </div>
@@ -128,7 +128,7 @@ export function ProfilePage() {
 
           {activeTab === 'preferences' && (
             <div className="space-y-6">
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="p-4 bg-surface-muted rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-medium">Dark Mode</h3>
@@ -136,7 +136,7 @@ export function ProfilePage() {
                   </div>
                   <button
                     onClick={() => setDarkMode(!darkMode)}
-                    className={cn('relative w-12 h-7 rounded-full transition-colors', darkMode ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600')}
+                    className={cn('relative w-12 h-7 rounded-full transition-colors', darkMode ? 'bg-primary' : 'bg-border-strong')}
                     role="switch"
                     aria-checked={darkMode}
                   >
@@ -145,7 +145,7 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="p-4 bg-surface-muted rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-medium">Arrival Alerts</h3>
@@ -157,7 +157,7 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="p-4 bg-surface-muted rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-medium">Handover Reminders</h3>
@@ -169,7 +169,7 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="p-4 bg-surface-muted rounded-lg">
                 <h4 className="font-medium mb-3">Language</h4>
                 <div className="space-y-2">
                   <label className="flex items-center gap-3 cursor-pointer">

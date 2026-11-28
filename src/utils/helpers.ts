@@ -161,18 +161,18 @@ export function getRoleLabel(role: string): string {
 
 export function getStatusColor(status: string): string {
   const colors: Record<string, string> = {
-    inside: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    cleared: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    left: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400',
-    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    authorised: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    released: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400',
-    in_custody: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    handed_back: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    inside: 'bg-primary/10 text-primary',
+    cleared: 'bg-success/10 text-success',
+    left: 'bg-surface-hover text-text-secondary',
+    cancelled: 'bg-danger/10 text-danger',
+    pending: 'bg-warning/10 text-warning',
+    authorised: 'bg-success/10 text-success',
+    rejected: 'bg-danger/10 text-danger',
+    released: 'bg-surface-hover text-text-secondary',
+    in_custody: 'bg-primary/10 text-primary',
+    handed_back: 'bg-success/10 text-success',
   };
-  return colors[status] || 'bg-gray-100 text-gray-800';
+  return colors[status] || 'bg-surface-hover text-text-secondary';
 }
 
 export function sleep(ms: number): Promise<void> {

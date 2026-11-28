@@ -12,7 +12,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
     <div className="table-container">
       <table
         ref={ref}
-        className={cn('table', striped && 'bg-white dark:bg-gray-900', compact && 'text-xs', className)}
+        className={cn('table', striped && 'bg-white', compact && 'text-xs', className)}
         {...props}
       >
         {children}
@@ -52,7 +52,7 @@ export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
   ({ className, children, onClick, hoverable = true, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn(hoverable && 'hover:bg-gray-50 dark:hover:bg-gray-800/50', onClick && 'cursor-pointer', className)}
+      className={cn(hoverable && 'hover:bg-surface-muted', onClick && 'cursor-pointer', className)}
       onClick={onClick}
       {...props}
     >
@@ -69,7 +69,7 @@ export interface ThProps extends ThHTMLAttributes<HTMLTableCellElement> {
 
 export const Th = forwardRef<HTMLTableCellElement, ThProps>(
   ({ className, width, children, ...props }, ref) => (
-    <th ref={ref} className={cn('px-4 py-3 text-left font-semibold text-text-secondary bg-gray-50 dark:bg-gray-800 border-b border-border', className)} style={{ width }} {...props}>
+    <th ref={ref} className={cn('px-4 py-3 text-left font-semibold text-text-secondary bg-surface-muted border-b border-border', className)} style={{ width }} {...props}>
       {children}
     </th>
   )
@@ -154,7 +154,7 @@ export function DataTable<T>({ columns, data, keyExtractor, onRowClick, striped,
 
   return (
     <div className="table-container">
-      <table className={cn('table', striped && 'bg-white dark:bg-gray-900', compact && 'text-xs')}>
+      <table className={cn('table', striped && 'bg-white', compact && 'text-xs')}>
         <thead>
           <tr>
             {columns.map((col) => <Th key={col.key} width={col.width}>{col.header}</Th>)}

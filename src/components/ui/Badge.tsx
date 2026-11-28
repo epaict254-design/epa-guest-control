@@ -20,7 +20,7 @@ export function Badge({ children, variant = 'gray', className, dot, icon }: Badg
 
   return (
     <span className={cn('badge', variantClasses[variant], className)}>
-      {dot && <span className={cn('w-1.5 h-1.5 rounded-full mr-1.5', variant === 'success' && 'bg-success', variant === 'warning' && 'bg-warning', variant === 'danger' && 'bg-danger', variant === 'primary' && 'bg-primary', variant === 'secondary' && 'bg-secondary', variant === 'gray' && 'bg-gray-400')} />}
+      {dot && <span className={cn('w-1.5 h-1.5 shrink-0 rounded-full', variant === 'success' && 'bg-success', variant === 'warning' && 'bg-warning', variant === 'danger' && 'bg-danger', variant === 'primary' && 'bg-primary', variant === 'secondary' && 'bg-secondary', variant === 'gray' && 'bg-text-muted')} />}
       {icon}
       {children}
     </span>

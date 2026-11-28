@@ -115,7 +115,7 @@ export function ShiftHandoverPage() {
         ['Personal items in custody', handover.snapshot.personal_items_in_custody],
         ['Open notes', handover.snapshot.open_handover_notes],
       ].map(([label, count]) => (
-        <div key={label} className="rounded-lg bg-gray-50 p-3 dark:bg-gray-800/50">
+        <div key={label} className="rounded-xl border border-border bg-surface-muted p-3">
           <p className="text-xs text-text-muted">{label}</p>
           <p className="text-lg font-bold text-primary">{count}</p>
         </div>
@@ -162,7 +162,7 @@ export function ShiftHandoverPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Shift Handover</h1>
+          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Shift Handover</h1>
           <p className="text-text-secondary">Record an operational snapshot, handover notes, and incoming acknowledgements.</p>
         </div>
         <div className="flex items-center gap-3">

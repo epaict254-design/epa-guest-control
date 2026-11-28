@@ -10,7 +10,7 @@ export interface CardProps {
 export function Card({ children, className, elevated, onClick }: CardProps) {
   return (
     <div
-      className={cn(elevated ? 'card-elevated' : 'card', onClick && 'cursor-pointer hover:shadow-xl', className)}
+      className={cn(elevated ? 'card-elevated' : 'card', onClick && 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all', className)}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -29,7 +29,7 @@ export interface CardHeaderProps {
 
 export function CardHeader({ children, className, action }: CardHeaderProps) {
   return (
-    <div className={cn('min-w-0 px-4 py-3 sm:px-6 sm:py-4 border-b border-border flex flex-wrap items-start sm:items-center justify-between gap-3', className)}>
+    <div className={cn('min-w-0 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-border bg-surface-muted/60 flex flex-wrap items-start sm:items-center justify-between gap-3', className)}>
       <div className="min-w-0 flex-1">{children}</div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
