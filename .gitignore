@@ -19,6 +19,9 @@ functions/lib/
 .env.*
 !.env.example
 
+# Stale fix subfolder (not part of the deployable project)
+epa-guest-control-vercel-fix/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
