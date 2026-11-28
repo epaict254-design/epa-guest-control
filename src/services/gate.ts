@@ -15,6 +15,14 @@ export interface ArrivalCheck {
   active_plate_visit_id: string | null;
 }
 
+export interface RepeatVisitorMatch {
+  visitor_id: string;
+  full_name: string;
+  id_type: string;
+  phone: string | null;
+  last_visit_at: string | null;
+}
+
 export interface ClearedVisit {
   id: string;
   purpose: string;
@@ -91,6 +99,65 @@ export async function listGateDevices(): Promise<GateDevice[]> {
     .order('name');
   if (error) throw error;
   return data ?? [];
+}
+
+export async function lookupRepeatVisitor(input: {
+  idType: string;
+  idNumber: string | null;
+  phone: string | null;
+}): Promise<RepeatVisitorMatch | null> {
+  const cleanId = input.idType === 'None' ? null : (input.idNumber?.trim() || null);
+  const cleanPhone = input.phone?.trim() || null;
+  if (!cleanId && !cleanPhone) return null;
+
+  const client = getSupabaseClient();
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500));
+
+  const query = (async (): Promise<RepeatVisitorMatch | null> => {
+    try {
+      const { data, error } = await client.rpc('rpc_lookup_repeat_visitor', {
+        p_id_type: input.idType,
+        p_id_number: cleanId,
+        p_phone: cleanPhone,
+      });
+      if (!error) {
+        const row = Array.isArray(data) ? data[0] : data;
+        return (row as RepeatVisitorMatch | undefined) ?? null;
+      }
+
+      // Graceful fallback if the RPC is not yet deployed: exact phone match only
+      if (cleanPhone) {
+        const { data: visitorRow, error: visitorErr } = await client
+          .from('visitors')
+          .select('id, full_name, id_type, phone')
+          .eq('phone', cleanPhone)
+          .limit(1)
+          .maybeSingle();
+        if (visitorErr || !visitorRow) return null;
+
+        const { data: visitRow } = await client
+          .from('visits')
+          .select('gate_in_at')
+          .eq('visitor_id', visitorRow.id)
+          .order('gate_in_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        return {
+          visitor_id: visitorRow.id,
+          full_name: visitorRow.full_name,
+          id_type: visitorRow.id_type,
+          phone: visitorRow.phone,
+          last_visit_at: visitRow?.gate_in_at ?? null,
+        };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  })();
+
+  return Promise.race([query, timeout]);
 }
 
 export async function checkArrival(input: {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Clock, FileText, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -8,6 +8,7 @@ import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import { toast } from '@/components/ui/Toast';
 import { useAuthStore } from '@/services/auth';
+import { GATE_SHIFT_OFFICERS, useShiftOfficerStore, type GateShiftOfficer } from '@/services/shiftOfficer';
 import {
   acknowledgeHandoverNote,
   acknowledgeShiftHandover,
@@ -30,14 +31,26 @@ function toLocalInputValue(date: Date) {
 export function ShiftHandoverPage() {
   const queryClient = useQueryClient();
   const { profile, user } = useAuthStore();
+  const { officer: activeShiftOfficer, hydrateForUser, clearOfficer } = useShiftOfficerStore();
   const isManager = profile?.role === 'manager' || profile?.role === 'ict_admin';
   const defaultDepartment: HandoverDepartment = profile?.role === 'gate_officer' ? 'gate' : 'reception';
   const [department, setDepartment] = useState<HandoverDepartment>(defaultDepartment);
   const [activeTab, setActiveTab] = useState('current');
   const [shiftStart, setShiftStart] = useState(() => toLocalInputValue(new Date(Date.now() - 15 * 60_000)));
   const [shiftEnd, setShiftEnd] = useState(() => toLocalInputValue(new Date(Date.now() + 8 * 60 * 60_000)));
+  const [handoverOfficer, setHandoverOfficer] = useState<GateShiftOfficer | ''>('');
   const [noteBody, setNoteBody] = useState('');
   const [notePriority, setNotePriority] = useState<HandoverNote['priority']>('normal');
+
+  useEffect(() => {
+    hydrateForUser(user?.id ?? null);
+  }, [hydrateForUser, user?.id]);
+
+  useEffect(() => {
+    if (department === 'gate' && activeShiftOfficer && !handoverOfficer) {
+      setHandoverOfficer(activeShiftOfficer);
+    }
+  }, [department, activeShiftOfficer, handoverOfficer]);
 
   const handoversQuery = useQuery({
     queryKey: ['handover', department, 'shifts'],
@@ -57,8 +70,17 @@ export function ShiftHandoverPage() {
   const createShiftMutation = useMutation({
     mutationFn: () => createShiftHandover(department, new Date(shiftStart).toISOString(), new Date(shiftEnd).toISOString()),
     onSuccess: async () => {
+      if (department === 'gate') {
+        clearOfficer(user?.id ?? null);
+        setHandoverOfficer('');
+      }
       await invalidateHandover();
-      toast.success('Shift signed out', 'The live operational snapshot has been saved for the incoming staff member.');
+      toast.success(
+        'Shift signed out',
+        handoverOfficer
+          ? `Shift handover saved for ${handoverOfficer}. Active gate shift officer has been reset.`
+          : 'The live operational snapshot has been saved for the incoming staff member.',
+      );
     },
     onError: (error) => toast.error('Could not create handover', error instanceof Error ? error.message : 'Please try again.'),
   });
@@ -194,6 +216,17 @@ export function ShiftHandoverPage() {
             <CardHeader><h2 className="font-semibold">Sign out this shift</h2></CardHeader>
             <CardContent>
               <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                {department === 'gate' && (
+                  <div className="sm:col-span-3 md:max-w-xs">
+                    <Select
+                      label="Outgoing shift officer"
+                      value={handoverOfficer}
+                      onChange={(event) => setHandoverOfficer(event.target.value as GateShiftOfficer | '')}
+                      placeholder="Select shift officer"
+                      options={GATE_SHIFT_OFFICERS.map((name) => ({ value: name, label: name }))}
+                    />
+                  </div>
+                )}
                 <Input label="Shift starts" type="datetime-local" value={shiftStart} onChange={(event) => setShiftStart(event.target.value)} required />
                 <Input label="Shift ends" type="datetime-local" value={shiftEnd} onChange={(event) => setShiftEnd(event.target.value)} required />
                 <Button

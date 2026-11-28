@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, CheckCircle, ClipboardCheck, PackageCheck, ShieldAlert, Users } from 'lucide-react';
+import { CarFront, CheckCircle, ClipboardCheck, PackageCheck, ShieldAlert, UserCheck, Users, X } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -8,6 +8,7 @@ import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Tabs } from '@/components/ui/Tabs';
 import { toast } from '@/components/ui/Toast';
 import { useAuthStore } from '@/services/auth';
+import { GATE_SHIFT_OFFICERS, useShiftOfficerStore, type GateShiftOfficer } from '@/services/shiftOfficer';
 import {
   checkArrival,
   createStaffItems,
@@ -15,15 +16,17 @@ import {
   listClearedVisits,
   listGateDevices,
   listOpenStaffItems,
+  lookupRepeatVisitor,
   parsePersonalItemDescriptions,
   registerArrival,
   releaseIssuedItem,
   releaseVisit,
   type ArrivalCheck,
   type GateStaffItem,
+  type RepeatVisitorMatch,
 } from '@/services/gate';
 import { getSupabaseClient } from '@/lib/supabase/client';
-import { validateKenyanPlate, validatePhoneNumber } from '@/utils/helpers';
+import { cn, validateKenyanPlate, validatePhoneNumber } from '@/utils/helpers';
 
 type ArrivalForm = {
   fullName: string;
@@ -153,10 +156,15 @@ export function GatePage() {
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
+  const { officer: shiftOfficer, hydrateForUser, setOfficer: setShiftOfficer } = useShiftOfficerStore();
+  const shiftOfficerRef = useRef<HTMLSelectElement>(null);
+  const [shiftOfficerReminder, setShiftOfficerReminder] = useState(false);
   const [activeTab, setActiveTab] = useState('arrival');
   const [deviceId, setDeviceId] = useState('');
   const [arrival, setArrival] = useState(initialArrival);
   const [arrivalCheck, setArrivalCheck] = useState<ArrivalCheck | null>(null);
+  const [repeatMatch, setRepeatMatch] = useState<RepeatVisitorMatch | null>(null);
+  const [dismissedRepeatId, setDismissedRepeatId] = useState<string | null>(null);
   const [arrivalError, setArrivalError] = useState('');
   const [checkingArrival, setCheckingArrival] = useState(false);
   const [savingArrival, setSavingArrival] = useState(false);
@@ -183,6 +191,10 @@ export function GatePage() {
   });
 
   useEffect(() => {
+    hydrateForUser(user?.id ?? null);
+  }, [hydrateForUser, user?.id]);
+
+  useEffect(() => {
     if (!user) return;
     const client = getSupabaseClient();
     const channel = client
@@ -199,6 +211,45 @@ export function GatePage() {
       void client.removeChannel(channel);
     };
   }, [queryClient, user]);
+
+  // Non-blocking exact-match repeat visitor lookup when ID/Passport or Phone is entered
+  useEffect(() => {
+    const cleanId = arrival.idType === 'None' ? '' : arrival.idNumber.trim();
+    const phoneCheck = arrival.phone.trim() ? validatePhoneNumber(arrival.phone) : null;
+    const validPhone = phoneCheck?.isValid ? phoneCheck.normalized : null;
+
+    if (cleanId.length < 5 && !validPhone) {
+      setRepeatMatch(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void lookupRepeatVisitor({
+        idType: arrival.idType,
+        idNumber: cleanId.length >= 5 ? cleanId : null,
+        phone: validPhone,
+      }).then((match) => {
+        if (cancelled) return;
+        setRepeatMatch(match);
+        if (!match) return;
+        setArrival((current) => ({
+          ...current,
+          fullName: current.fullName.trim() ? current.fullName : match.full_name,
+          idType:
+            !current.idNumber.trim() && match.id_type && idTypes.some((t) => t.value === match.id_type)
+              ? match.id_type
+              : current.idType,
+          phone: current.phone.trim() ? current.phone : (match.phone ?? ''),
+        }));
+      });
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [arrival.idType, arrival.idNumber, arrival.phone]);
 
   const mainGateDevices = devicesQuery.data ?? [];
   const selectedDeviceId = deviceId || (mainGateDevices.length === 1 ? mainGateDevices[0].id : '');
@@ -275,6 +326,14 @@ export function GatePage() {
 
   const submitArrival = async () => {
     setArrivalError('');
+    if (!shiftOfficer) {
+      setShiftOfficerReminder(true);
+      setArrivalError('Please select the active shift officer (Anthony, Joel, John, or Alex) above before checking in a visitor.');
+      toast.warning('Select shift officer', 'Choose Anthony, Joel, John, or Alex from the Shift officer dropdown above.');
+      shiftOfficerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      shiftOfficerRef.current?.focus();
+      return;
+    }
     if (!selectedDevice) {
       setArrivalError('Register and select an active main-gate device before logging arrivals.');
       return;
@@ -304,6 +363,9 @@ export function GatePage() {
 
     setSavingArrival(true);
     try {
+      const attributedManifest = arrival.manifestNotes.trim()
+        ? `${arrival.manifestNotes.trim()} · Shift officer: ${shiftOfficer}`
+        : `Shift officer: ${shiftOfficer}`;
       await registerArrival({
         visitId: crypto.randomUUID(),
         deviceId: selectedDevice.id,
@@ -317,7 +379,7 @@ export function GatePage() {
         arrivalMode: arrival.arrivalMode,
         plateNo,
         headcount,
-        manifestNotes: arrival.manifestNotes.trim() || null,
+        manifestNotes: attributedManifest,
         itemsIn: arrival.itemsIn.trim() || null,
         badgeNo: arrival.badgeNo.trim() || null,
         expectedDurationMin: null,
@@ -325,6 +387,8 @@ export function GatePage() {
       toast.success('Arrival logged', `${arrival.fullName} has been registered.`);
       setArrival(initialArrival);
       setArrivalCheck(null);
+      setRepeatMatch(null);
+      setDismissedRepeatId(null);
       await queryClient.invalidateQueries({ queryKey: ['gate', 'cleared-visits'] });
     } catch (error) {
       setArrivalError(messageOf(error));
@@ -433,7 +497,7 @@ export function GatePage() {
         itemsReturned: checks.itemsReturned,
         badgeReturned: badgeNo ? checks.badgeReturned : false,
         plateChecked: plateNo ? checks.plateChecked : false,
-        exitNotes: '',
+        exitNotes: shiftOfficer ? `Shift officer: ${shiftOfficer}` : '',
       });
       toast.success('Visitor released', 'The visit has been marked as left.');
       await queryClient.invalidateQueries({ queryKey: ['gate', 'cleared-visits'] });
@@ -471,12 +535,15 @@ export function GatePage() {
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Gate Control</h1>
           <p className="text-text-secondary">Record arrivals, verify release checklists, and control staff items</p>
         </div>
-        <Badge variant="primary" dot>{profile?.displayName || 'Gate Officer'}</Badge>
+        <Badge variant="primary" dot>
+          {profile?.displayName || 'Gate Officer'}
+          {shiftOfficer ? ` · ${shiftOfficer}` : ''}
+        </Badge>
       </div>
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-4">
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-[200px] flex-1">
             <Select
               label="Gate device"
               value={selectedDeviceId}
@@ -484,6 +551,21 @@ export function GatePage() {
               options={mainGateDevices.map((device) => ({ value: device.id, label: device.name }))}
               placeholder="Select registered gate device"
               disabled={devicesQuery.isPending || mainGateDevices.length === 0}
+            />
+          </div>
+          <div className="min-w-[200px] flex-1">
+            <Select
+              ref={shiftOfficerRef}
+              label="Shift officer"
+              value={shiftOfficer}
+              onChange={(event) => {
+                setShiftOfficer(user?.id ?? null, event.target.value as GateShiftOfficer | '');
+                setShiftOfficerReminder(false);
+                if (arrivalError.includes('shift officer')) setArrivalError('');
+              }}
+              options={GATE_SHIFT_OFFICERS.map((name) => ({ value: name, label: name }))}
+              placeholder="Select shift officer"
+              className={cn(shiftOfficerReminder && !shiftOfficer && 'border-warning ring-4 ring-warning/20')}
             />
           </div>
           <Badge variant={devicesQuery.isError ? 'danger' : selectedDevice ? 'success' : 'warning'} dot>
@@ -525,6 +607,30 @@ export function GatePage() {
               <Textarea className="md:col-span-2" label="Group name (optional)" value={arrival.manifestNotes} onChange={(event) => setArrivalField('manifestNotes', event.target.value)} rows={2} />
             </div>
 
+            {repeatMatch && dismissedRepeatId !== repeatMatch.visitor_id && (
+              <div
+                role="status"
+                className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2.5 text-sm text-text-primary"
+              >
+                <div className="flex items-center gap-2">
+                  <UserCheck className="h-4 w-4 shrink-0 text-primary" />
+                  <span>
+                    <strong>Returning visitor</strong>
+                    {repeatMatch.last_visit_at
+                      ? ` · Last visit: ${nairobiDateTime.format(new Date(repeatMatch.last_visit_at))}`
+                      : ' · Previously registered'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDismissedRepeatId(repeatMatch.visitor_id)}
+                  className="rounded p-1 text-text-muted hover:bg-surface-hover hover:text-text-primary"
+                  aria-label="Dismiss returning visitor notice"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
             {arrivalError && <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{arrivalError}</p>}
             {arrivalCheck && !checkIsBlocked(arrivalCheck) && (
               <p role="status" className="mt-4 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success">
