@@ -159,7 +159,7 @@ export function ShiftHandoverPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Shift Handover</h1>

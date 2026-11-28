@@ -183,7 +183,7 @@ export function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/85 px-3 backdrop-blur-md sm:px-4 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/85 px-3 backdrop-blur-md sm:px-4 lg:px-6">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -270,7 +270,7 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
+        <main className="min-w-0 flex-1 px-3 py-4 sm:px-4 sm:py-5 lg:px-6 lg:py-6">
           <div className="mx-auto w-full max-w-[1440px] min-w-0 animate-fade-in" key={location.pathname}>
             <Outlet />
           </div>

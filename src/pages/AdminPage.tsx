@@ -69,7 +69,7 @@ function SettingsEditor({ initial, onSave, saving }: {
   return (
     <Card>
       <CardHeader><h2 className="text-lg font-semibold">System Settings</h2></CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Hotel Name" value={settings.hotel_name} onChange={(event) => update('hotel_name', event.target.value)} required maxLength={120} />
           <Select label="Timezone" value={settings.timezone} onChange={(event) => update('timezone', event.target.value)} options={[
@@ -177,7 +177,7 @@ export function AdminPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">ICT Administration</h1>

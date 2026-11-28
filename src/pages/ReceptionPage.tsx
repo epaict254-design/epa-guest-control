@@ -140,7 +140,7 @@ export function ReceptionPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Reception Dashboard</h1>
@@ -173,12 +173,12 @@ export function ReceptionPage() {
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <h2 className="text-lg font-semibold">Visitor Clearance Board</h2>
           </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-2">
+          <CardContent className="grid gap-4 sm:grid-cols-2">
             {[
               { title: 'Expected at Desk', visitors: expectedAtDesk },
               { title: 'Elsewhere in Hotel', visitors: elsewhere },

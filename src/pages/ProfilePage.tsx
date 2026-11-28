@@ -47,7 +47,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-4 max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Profile & Settings</h1>
@@ -108,7 +108,7 @@ export function ProfilePage() {
           )}
 
           {activeTab === 'security' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
@@ -127,7 +127,7 @@ export function ProfilePage() {
           )}
 
           {activeTab === 'preferences' && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div className="p-4 bg-surface-muted rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>

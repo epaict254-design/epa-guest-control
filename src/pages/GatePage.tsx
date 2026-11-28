@@ -474,7 +474,7 @@ export function GatePage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Gate Control</h1>
@@ -627,7 +627,7 @@ export function GatePage() {
       )}
 
       {activeTab === 'items' && (
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader><h2 className="text-lg font-semibold">Log staff item</h2></CardHeader>
             <CardContent className="space-y-4">
