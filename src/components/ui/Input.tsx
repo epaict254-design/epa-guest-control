@@ -1,4 +1,5 @@
 import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/helpers';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -82,19 +83,25 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full">
         {label && <label htmlFor={selectId} className="label">{label}</label>}
-        <select
-          ref={ref}
-          id={selectId}
-          className={cn('input appearance-none bg-no-repeat bg-right', 'bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236b6b8a%27 stroke-width=%272%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")]', 'pr-10', error && 'input-error', className)}
-          aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined}
-          {...props}
-        >
-          {placeholder && <option value="" disabled>{placeholder}</option>}
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            ref={ref}
+            id={selectId}
+            className={cn('input appearance-none pr-10', error && 'input-error', className)}
+            aria-invalid={error ? 'true' : 'false'}
+            aria-describedby={error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined}
+            {...props}
+          >
+            {placeholder && <option value="" disabled>{placeholder}</option>}
+            {options.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
+            aria-hidden="true"
+          />
+        </div>
         {error && <p id={`${selectId}-error`} className="mt-1.5 text-sm text-danger" role="alert">{error}</p>}
         {helperText && !error && <p id={`${selectId}-helper`} className="mt-1.5 text-sm text-text-muted">{helperText}</p>}
       </div>

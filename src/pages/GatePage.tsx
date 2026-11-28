@@ -39,7 +39,6 @@ type ArrivalForm = {
   manifestNotes: string;
   itemsIn: string;
   badgeNo: string;
-  expectedDurationMin: string;
 };
 
 type ItemForm = {
@@ -74,7 +73,6 @@ const initialArrival: ArrivalForm = {
   manifestNotes: '',
   itemsIn: '',
   badgeNo: '',
-  expectedDurationMin: '',
 };
 
 const initialItem: ItemForm = {
@@ -231,7 +229,7 @@ export function GatePage() {
     }
     const vehicleRequired = ['car', 'motorcycle', 'bus', 'lorry'].includes(arrival.arrivalMode);
     if (vehicleRequired && !arrival.plateNo.trim()) {
-      setArrivalError('A registration plate is required for this arrival mode.');
+      setArrivalError('A registration plate is required for this mode of transport.');
       return;
     }
 
@@ -299,15 +297,8 @@ export function GatePage() {
       return;
     }
     const headcount = Number.parseInt(arrival.headcount, 10);
-    const expectedDuration = arrival.expectedDurationMin.trim()
-      ? Number.parseInt(arrival.expectedDurationMin, 10)
-      : null;
     if (!Number.isInteger(headcount) || headcount < 1) {
-      setArrivalError('Headcount must be a whole number greater than zero.');
-      return;
-    }
-    if (expectedDuration !== null && (!Number.isInteger(expectedDuration) || expectedDuration < 1)) {
-      setArrivalError('Expected duration must be a whole number greater than zero.');
+      setArrivalError('No. of visitors must be a whole number greater than zero.');
       return;
     }
 
@@ -329,7 +320,7 @@ export function GatePage() {
         manifestNotes: arrival.manifestNotes.trim() || null,
         itemsIn: arrival.itemsIn.trim() || null,
         badgeNo: arrival.badgeNo.trim() || null,
-        expectedDurationMin: expectedDuration,
+        expectedDurationMin: null,
       });
       toast.success('Arrival logged', `${arrival.fullName} has been registered.`);
       setArrival(initialArrival);
@@ -468,7 +459,7 @@ export function GatePage() {
   };
 
   const tabs = [
-    { id: 'arrival', label: 'Log Arrival', icon: <Users className="h-4 w-4" /> },
+    { id: 'arrival', label: 'New Arrival', icon: <Users className="h-4 w-4" /> },
     { id: 'release', label: 'Visitor Release', icon: <ClipboardCheck className="h-4 w-4" />, count: releasedVisitors.length },
     { id: 'items', label: 'Staff Items', icon: <PackageCheck className="h-4 w-4" />, count: pendingItems.length + authorisedItems.length + personalItems.length },
   ];
@@ -511,28 +502,27 @@ export function GatePage() {
       {activeTab === 'arrival' && (
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold">Register Visitor Arrival</h2>
+            <h2 className="text-lg font-semibold">Visitor Check-in</h2>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               <Input label="Visitor full name" value={arrival.fullName} onChange={(event) => setArrivalField('fullName', event.target.value)} autoComplete="off" />
-              <Select label="Identity type" value={arrival.idType} onChange={(event) => setArrivalField('idType', event.target.value)} options={idTypes} />
+              <Select label="ID type" value={arrival.idType} onChange={(event) => setArrivalField('idType', event.target.value)} options={idTypes} />
               {arrival.idType !== 'None' && (
-                <Input label="Identity number" value={arrival.idNumber} onChange={(event) => setArrivalField('idNumber', event.target.value)} autoComplete="off" />
+                <Input label="ID/Passport Number" value={arrival.idNumber} onChange={(event) => setArrivalField('idNumber', event.target.value)} autoComplete="off" />
               )}
               <Input label="Phone number (optional)" type="tel" placeholder="+2547XXXXXXXX" value={arrival.phone} onChange={(event) => setArrivalField('phone', event.target.value)} />
               <Select label="Visit purpose" value={arrival.purpose} onChange={(event) => setArrivalField('purpose', event.target.value)} options={arrivalPurposes} />
-              <Select label="Arrival mode" value={arrival.arrivalMode} onChange={(event) => setArrivalField('arrivalMode', event.target.value)} options={arrivalModes} />
+              <Select label="Mode of transport" value={arrival.arrivalMode} onChange={(event) => setArrivalField('arrivalMode', event.target.value)} options={arrivalModes} />
               <Input label="Host name (optional)" value={arrival.hostName} onChange={(event) => setArrivalField('hostName', event.target.value)} />
               <Input label="Host department (optional)" value={arrival.hostDepartment} onChange={(event) => setArrivalField('hostDepartment', event.target.value)} />
               {['car', 'motorcycle', 'bus', 'lorry'].includes(arrival.arrivalMode) && (
                 <Input label="Kenyan registration plate" placeholder="KAA 123A" value={arrival.plateNo} onChange={(event) => setArrivalField('plateNo', event.target.value)} autoCapitalize="characters" />
               )}
-              <Input label="Headcount" type="number" min="1" value={arrival.headcount} onChange={(event) => setArrivalField('headcount', event.target.value)} />
-              <Input label="Expected duration (minutes, optional)" type="number" min="1" value={arrival.expectedDurationMin} onChange={(event) => setArrivalField('expectedDurationMin', event.target.value)} />
-              <Input label="Badge number (optional)" value={arrival.badgeNo} onChange={(event) => setArrivalField('badgeNo', event.target.value)} />
-              <Textarea className="md:col-span-2" label="Items carried in (optional)" value={arrival.itemsIn} onChange={(event) => setArrivalField('itemsIn', event.target.value)} rows={2} />
-              <Textarea className="md:col-span-2" label="Group manifest notes (optional)" value={arrival.manifestNotes} onChange={(event) => setArrivalField('manifestNotes', event.target.value)} rows={2} />
+              <Input label="No. of visitors" type="number" min="1" value={arrival.headcount} onChange={(event) => setArrivalField('headcount', event.target.value)} />
+              <Input label="Visitor badge No. (optional)" value={arrival.badgeNo} onChange={(event) => setArrivalField('badgeNo', event.target.value)} />
+              <Textarea className="md:col-span-2" label="Belongings/equipment/items declared (optional)" value={arrival.itemsIn} onChange={(event) => setArrivalField('itemsIn', event.target.value)} rows={2} />
+              <Textarea className="md:col-span-2" label="Group name (optional)" value={arrival.manifestNotes} onChange={(event) => setArrivalField('manifestNotes', event.target.value)} rows={2} />
             </div>
 
             {arrivalError && <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{arrivalError}</p>}
@@ -545,7 +535,7 @@ export function GatePage() {
             )}
             <div className="mt-5 flex flex-wrap gap-3">
               <Button variant="outline" loading={checkingArrival} onClick={() => void runArrivalCheck()}>
-                Check visitor & plate
+                Register visitor
               </Button>
               <Button
                 loading={savingArrival}
@@ -553,7 +543,7 @@ export function GatePage() {
                 onClick={() => void submitArrival()}
                 leftIcon={<Users className="h-4 w-4" />}
               >
-                Log arrival
+                Check-in visitor
               </Button>
             </div>
           </CardContent>
@@ -582,7 +572,7 @@ export function GatePage() {
                     <div>
                       <h3 className="font-semibold">{visit.visitor.full_name}</h3>
                       <p className="text-sm text-text-secondary">
-                        {visit.purpose.replace(/_/g, ' ')} · {visit.arrival_mode} · Headcount {visit.headcount}
+                        {visit.purpose.replace(/_/g, ' ')} · {visit.arrival_mode} · No. of visitors: {visit.headcount}
                       </p>
                       <p className="text-sm text-text-secondary">Arrived {nairobiDateTime.format(new Date(visit.gate_in_at))}</p>
                     </div>
@@ -593,7 +583,7 @@ export function GatePage() {
                       Vehicle plate: <strong>{visit.plate_no}</strong>
                     </p>
                   )}
-                  {visit.items_in && <p className="text-sm text-text-secondary">Items carried in: {visit.items_in}</p>}
+                  {visit.items_in && <p className="text-sm text-text-secondary">Belongings/equipment/items declared: {visit.items_in}</p>}
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border p-3">
                       <input type="checkbox" checked={checklist.itemsReturned} onChange={(event) => updateChecklist(visit.id, 'itemsReturned', event.target.checked)} />
