@@ -2,7 +2,6 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/services/auth';
 import {
   ArrowLeftRight,
-  Bell,
   ChartColumn,
   ChevronDown,
   ClipboardCheck,
@@ -16,6 +15,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { NotificationBell } from '@/components/NotificationBell';
+import { useGlobalRealtimeSync } from '@/services/realtime';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/helpers';
 
@@ -48,6 +49,7 @@ function initialsOf(name?: string | null) {
 export function Layout() {
   const location = useLocation();
   const { profile, logout, hasRole } = useAuthStore();
+  const realtimeStatus = useGlobalRealtimeSync();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -201,14 +203,7 @@ export function Layout() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              className="relative flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
-              aria-label="Notifications"
-            >
-              <Bell className="h-5 w-5" />
-              <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-danger ring-2 ring-surface" />
-            </button>
+            <NotificationBell realtimeStatus={realtimeStatus} />
 
             <div className="relative" ref={userMenuRef}>
               <button
