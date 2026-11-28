@@ -39,76 +39,103 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-primary-dark px-4 py-8">
-      <img
-        src="/images/epashikino-grounds.jpg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-primary-dark/55 backdrop-blur-[2px]" aria-hidden="true" />
-
-      <main className="relative w-full max-w-[380px] animate-scale-in">
-        <div className="rounded-2xl border border-white/20 bg-surface/95 p-6 shadow-2xl backdrop-blur-md sm:p-7">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-white p-1.5 shadow-sm">
-              <img src="/epashikino-logo.png" alt="Epashikino Resort & Spa logo" className="h-full w-full object-contain" />
+    <div className="flex min-h-screen min-h-[100dvh] flex-col items-center justify-center bg-background px-4 py-8">
+      <main className="w-full max-w-[760px] animate-scale-in">
+        <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl md:grid-cols-2">
+          {/* Left: Login Form */}
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <div className="flex flex-col items-center text-center md:items-start md:text-left">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white p-1.5 shadow-xs">
+                <img src="/epashikino-logo.png" alt="Epashikino Resort & Spa logo" className="h-full w-full object-contain" />
+              </div>
+              <h1 className="mt-4 text-xl text-text-primary sm:text-2xl">Welcome back</h1>
+              <p className="mt-1 text-sm text-text-secondary">
+                Sign in to Gate &amp; Reception Control
+              </p>
             </div>
-            <h1 className="mt-4 text-xl text-text-primary sm:text-2xl">Welcome back</h1>
-            <p className="mt-1 text-sm text-text-secondary">
-              Sign in to Gate &amp; Reception Control
+
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+              <Input
+                {...register('email')}
+                type="email"
+                label="Email"
+                placeholder="gate@epashikino.com"
+                error={errors.email?.message}
+                autoComplete="email"
+                disabled={isLoading}
+                leftIcon={<Mail className="h-4 w-4" />}
+              />
+              <Input
+                {...register('password')}
+                type={showPassword ? 'text' : 'password'}
+                label="Password"
+                placeholder="••••••••"
+                error={errors.password?.message}
+                autoComplete="current-password"
+                disabled={isLoading}
+                leftIcon={<Lock className="h-4 w-4" />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-hover hover:text-text-primary"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                }
+              />
+
+              <Button type="submit" className="w-full" loading={isLoading} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Sign In
+              </Button>
+            </form>
+
+            {authError && (
+              <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{authError}</span>
+              </p>
+            )}
+
+            <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-text-muted md:hidden">
+              <MapPin className="h-3.5 w-3.5" />
+              Epashikino Resort &amp; Spa, Nakuru, Kenya
             </p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
-            <Input
-              {...register('email')}
-              type="email"
-              label="Email"
-              placeholder="gate@epashikino.com"
-              error={errors.email?.message}
-              autoComplete="email"
-              disabled={isLoading}
-              leftIcon={<Mail className="h-4 w-4" />}
+          {/* Right: Faded Resort Image with Crisp Pop-Out Text */}
+          <div className="relative hidden overflow-hidden bg-primary-dark md:flex md:flex-col md:justify-between md:p-7">
+            <img
+              src="/images/epashikino-grounds.jpg"
+              alt="Epashikino Resort & Spa grounds"
+              className="absolute inset-0 h-full w-full object-cover opacity-55"
             />
-            <Input
-              {...register('password')}
-              type={showPassword ? 'text' : 'password'}
-              label="Password"
-              placeholder="••••••••"
-              error={errors.password?.message}
-              autoComplete="current-password"
-              disabled={isLoading}
-              leftIcon={<Lock className="h-4 w-4" />}
-              rightIcon={
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-hover hover:text-text-primary"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              }
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-primary-dark/95 via-primary-dark/65 to-primary-dark/50"
+              aria-hidden="true"
             />
 
-            <Button type="submit" className="w-full" loading={isLoading} rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Sign In
-            </Button>
-          </form>
+            <div className="relative z-10">
+              <span className="inline-flex items-center rounded-full border border-secondary/40 bg-primary-dark/70 px-3 py-1 text-[11px] font-semibold tracking-wider text-secondary-light uppercase backdrop-blur-sm">
+                Epashikino Resort &amp; Spa
+              </span>
+            </div>
 
-          {authError && (
-            <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{authError}</span>
-            </p>
-          )}
+            <div className="relative z-10 space-y-2">
+              <h2 className="text-xl font-bold leading-snug text-white drop-shadow-md">
+                Gate &amp; Reception Control
+              </h2>
+              <p className="text-xs leading-relaxed text-white/90 drop-shadow-sm">
+                Streamlined visitor check-in, security clearance, and shift handover management.
+              </p>
+              <div className="flex items-center gap-1.5 pt-2 text-xs font-medium text-secondary-light drop-shadow-sm">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span>Nakuru, Kenya</span>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-white/85">
-          <MapPin className="h-3.5 w-3.5" />
-          Epashikino Resort &amp; Spa, Nakuru, Kenya
-        </p>
       </main>
     </div>
   );
