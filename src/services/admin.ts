@@ -119,3 +119,208 @@ export async function saveAdminSettings(settings: AdminSettings): Promise<void> 
     .eq('id', settings.id);
   if (error) throw error;
 }
+
+export type DeletableEntity =
+  | 'visits'
+  | 'visitors'
+  | 'asset_passes'
+  | 'staff_items'
+  | 'shift_handovers'
+  | 'handover_notes'
+  | 'devices'
+  | 'audit_log';
+
+export type PurgeScope =
+  | 'all_operational'
+  | 'visits_and_visitors'
+  | 'asset_passes'
+  | 'staff_items'
+  | 'handovers'
+  | 'audit_log';
+
+export interface AdminRecordSummary {
+  id: string;
+  entity: DeletableEntity;
+  title: string;
+  subtitle: string;
+  badge: string;
+  badgeVariant: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'gray';
+  at: string;
+}
+
+export interface AdminDeleteResult {
+  entity: string;
+  deleted_count: number;
+  tied_count: number;
+}
+
+export interface AdminPurgeResult {
+  scope: string;
+  total_deleted: number;
+}
+
+function visitorStatusVariant(status: string): AdminRecordSummary['badgeVariant'] {
+  if (status === 'inside') return 'primary';
+  if (status === 'cleared') return 'warning';
+  if (status === 'left') return 'success';
+  return 'danger';
+}
+
+export async function listAdminRecords(entity: Exclude<DeletableEntity, 'devices'>): Promise<AdminRecordSummary[]> {
+  const client = getSupabaseClient();
+
+  if (entity === 'visits') {
+    const { data, error } = await client
+      .from('visits')
+      .select('id, purpose, arrival_mode, plate_no, status, gate_in_at, visitor:visitors(full_name, phone)')
+      .order('gate_in_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => {
+      const visitor = Array.isArray(row.visitor) ? row.visitor[0] : row.visitor;
+      return {
+        id: row.id,
+        entity: 'visits',
+        title: visitor?.full_name || 'Visitor',
+        subtitle: [
+          String(row.purpose || '').replace(/_/g, ' '),
+          row.arrival_mode,
+          row.plate_no,
+          visitor?.phone,
+        ].filter(Boolean).join(' · '),
+        badge: row.status,
+        badgeVariant: visitorStatusVariant(row.status),
+        at: row.gate_in_at,
+      };
+    });
+  }
+
+  if (entity === 'visitors') {
+    const { data, error } = await client
+      .from('visitors')
+      .select('id, full_name, id_type, phone, blacklisted, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      entity: 'visitors',
+      title: row.full_name,
+      subtitle: [row.id_type, row.phone || 'No phone'].filter(Boolean).join(' · '),
+      badge: row.blacklisted ? 'Blacklisted' : 'Visitor',
+      badgeVariant: row.blacklisted ? 'danger' : 'gray',
+      at: row.created_at,
+    }));
+  }
+
+  if (entity === 'asset_passes') {
+    const { data, error } = await client
+      .from('asset_passes')
+      .select('id, pass_number, direction, movement_type, organization_company, issuing_department, status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      entity: 'asset_passes',
+      title: `${row.pass_number} · ${row.organization_company}`,
+      subtitle: `${row.direction} · ${String(row.movement_type).replace(/_/g, ' ')} · ${row.issuing_department}`,
+      badge: String(row.status).replace(/_/g, ' '),
+      badgeVariant: row.status === 'completed' || row.status === 'exited' ? 'success' : row.status === 'cancelled' ? 'danger' : 'warning',
+      at: row.created_at,
+    }));
+  }
+
+  if (entity === 'staff_items') {
+    const { data, error } = await client
+      .from('staff_items')
+      .select('id, kind, staff_name, department, description, quantity, status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      entity: 'staff_items',
+      title: `${row.description} × ${row.quantity}`,
+      subtitle: `${row.staff_name} · ${row.department} · ${row.kind}`,
+      badge: String(row.status).replace(/_/g, ' '),
+      badgeVariant: row.status === 'released' || row.status === 'handed_back' ? 'success' : row.status === 'rejected' ? 'danger' : 'warning',
+      at: row.created_at,
+    }));
+  }
+
+  if (entity === 'shift_handovers') {
+    const { data, error } = await client
+      .from('shift_handovers')
+      .select('id, department, shift_start, shift_end, signed_in_at, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      entity: 'shift_handovers',
+      title: `${row.department === 'gate' ? 'Gate' : 'Reception'} shift handover`,
+      subtitle: `Shift end: ${new Date(row.shift_end).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' })}`,
+      badge: row.signed_in_at ? 'Completed' : 'Pending ack',
+      badgeVariant: row.signed_in_at ? 'success' : 'warning',
+      at: row.created_at,
+    }));
+  }
+
+  if (entity === 'handover_notes') {
+    const { data, error } = await client
+      .from('handover_notes')
+      .select('id, department, body, priority, open, created_at')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((row: any) => ({
+      id: row.id,
+      entity: 'handover_notes',
+      title: String(row.body).slice(0, 90),
+      subtitle: `${row.department} · ${row.priority} priority`,
+      badge: row.open ? 'Open' : 'Closed',
+      badgeVariant: row.open ? (row.priority === 'urgent' ? 'danger' : 'warning') : 'gray',
+      at: row.created_at,
+    }));
+  }
+
+  const { data, error } = await client
+    .from('audit_log')
+    .select('id, action, table_name, record_id, at')
+    .order('at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    entity: 'audit_log',
+    title: `${row.action} · ${row.table_name}`,
+    subtitle: row.record_id ? `Record: ${row.record_id}` : 'System record',
+    badge: row.action,
+    badgeVariant: row.action === 'DELETE' ? 'danger' : row.action === 'INSERT' ? 'success' : 'gray',
+    at: row.at,
+  }));
+}
+
+export async function adminDeleteRecords(input: {
+  entity: DeletableEntity;
+  ids: string[];
+  deleteOrphanVisitors?: boolean;
+}): Promise<AdminDeleteResult> {
+  const { data, error } = await getSupabaseClient().rpc('admin_delete_records', {
+    p_entity: input.entity,
+    p_ids: input.ids,
+    p_delete_orphan_visitors: input.deleteOrphanVisitors ?? true,
+  });
+  if (error) throw error;
+  return data as AdminDeleteResult;
+}
+
+export async function adminPurgeOperationalData(scope: PurgeScope, confirm: string): Promise<AdminPurgeResult> {
+  const { data, error } = await getSupabaseClient().rpc('admin_purge_operational_data', {
+    p_scope: scope,
+    p_confirm: confirm,
+  });
+  if (error) throw error;
+  return data as AdminPurgeResult;
+}

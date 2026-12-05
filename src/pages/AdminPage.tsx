@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Settings, Shield, UserPlus } from 'lucide-react';
+import { Database, Plus, Settings, Shield, Trash2, UserPlus } from 'lucide-react';
+import { AdminDataManager } from '@/components/AdminDataManager';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -11,6 +12,7 @@ import { toast } from '@/components/ui/Toast';
 import { useAuthStore } from '@/services/auth';
 import {
   addAdminDevice,
+  adminDeleteRecords,
   getAdminSettings,
   inviteAdminStaff,
   listAdminDevices,
@@ -110,6 +112,7 @@ export function AdminPage() {
   const [profileActive, setProfileActive] = useState(true);
   const [inviteForm, setInviteForm] = useState({ email: '', fullName: '', role: 'gate_officer' as UserRole, department: '', phone: '' });
   const [deviceForm, setDeviceForm] = useState({ name: '', location: 'main_gate' as AdminDevice['location'] });
+  const [deletingDevice, setDeletingDevice] = useState<AdminDevice | null>(null);
 
   const profilesQuery = useQuery({ queryKey: ['admin', 'profiles'], queryFn: listAdminProfiles, enabled: activeTab === 'users' });
   const devicesQuery = useQuery({ queryKey: ['admin', 'devices'], queryFn: listAdminDevices, enabled: activeTab === 'devices' });
@@ -155,6 +158,20 @@ export function AdminPage() {
     },
     onError: (error) => toast.error('Could not update device', error instanceof Error ? error.message : 'Please try again.'),
   });
+  const deleteDeviceMutation = useMutation({
+    mutationFn: (deviceId: string) => adminDeleteRecords({ entity: 'devices', ids: [deviceId] }),
+    onSuccess: async () => {
+      await Promise.all([
+        invalidateAdmin('devices'),
+        queryClient.invalidateQueries({ queryKey: ['gate', 'devices'] }),
+        queryClient.invalidateQueries({ queryKey: ['reception', 'devices'] }),
+        queryClient.invalidateQueries({ queryKey: ['manager'] }),
+      ]);
+      setDeletingDevice(null);
+      toast.success('Device deleted', 'The device and its tied audit entries were removed.');
+    },
+    onError: (error) => toast.error('Could not delete device', error instanceof Error ? error.message : 'Please try again.'),
+  });
   const settingsMutation = useMutation({
     mutationFn: saveAdminSettings,
     onSuccess: async () => {
@@ -190,6 +207,7 @@ export function AdminPage() {
         { id: 'users', label: 'Users', icon: <UserPlus className="h-4 w-4" /> },
         { id: 'roles', label: 'Roles & Permissions', icon: <Shield className="h-4 w-4" /> },
         { id: 'devices', label: 'Devices', icon: <Settings className="h-4 w-4" /> },
+        { id: 'data', label: 'Data Management', icon: <Database className="h-4 w-4" /> },
         { id: 'reference', label: 'Reference Data', icon: <Settings className="h-4 w-4" /> },
         { id: 'settings', label: 'System Settings', icon: <Settings className="h-4 w-4" /> },
       ]} activeTab={activeTab} onChange={setActiveTab} />
@@ -289,15 +307,26 @@ export function AdminPage() {
                         <td>{formatDate(device.last_seen)}</td>
                         <td><Badge variant={device.active ? 'success' : 'danger'} dot>{device.active ? 'Active' : 'Inactive'}</Badge></td>
                         <td>
-                          <Button
-                            variant={device.active ? 'outline' : 'primary'}
-                            size="sm"
-                            loading={deviceStatusMutation.isPending && deviceStatusMutation.variables?.device.id === device.id}
-                            disabled={deviceStatusMutation.isPending}
-                            onClick={() => deviceStatusMutation.mutate({ device, active: !device.active })}
-                          >
-                            {device.active ? 'Deactivate' : 'Activate'}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant={device.active ? 'outline' : 'primary'}
+                              size="sm"
+                              loading={deviceStatusMutation.isPending && deviceStatusMutation.variables?.device.id === device.id}
+                              disabled={deviceStatusMutation.isPending}
+                              onClick={() => deviceStatusMutation.mutate({ device, active: !device.active })}
+                            >
+                              {device.active ? 'Deactivate' : 'Activate'}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-danger hover:bg-danger/10 hover:text-danger"
+                              leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                              onClick={() => setDeletingDevice(device)}
+                            >
+                              Delete
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -310,6 +339,10 @@ export function AdminPage() {
             )}
           </CardContent>
         </Card>
+      </TabPanel>
+
+      <TabPanel id="data" activeTab={activeTab}>
+        <AdminDataManager />
       </TabPanel>
 
       <TabPanel id="reference" activeTab={activeTab}>
@@ -398,6 +431,22 @@ export function AdminPage() {
             <Button type="submit" loading={deviceMutation.isPending}>Register Device</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal isOpen={deletingDevice !== null} onClose={() => !deleteDeviceMutation.isPending && setDeletingDevice(null)} title="Delete Device" size="sm">
+        {deletingDevice && (
+          <div className="space-y-3">
+            <p className="text-sm text-text-secondary">
+              Delete <strong>{deletingDevice.name}</strong>? Any device references in audit logs or asset passes will be cleared cleanly.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" disabled={deleteDeviceMutation.isPending} onClick={() => setDeletingDevice(null)}>Cancel</Button>
+              <Button variant="danger" loading={deleteDeviceMutation.isPending} leftIcon={<Trash2 className="h-4 w-4" />} onClick={() => deleteDeviceMutation.mutate(deletingDevice.id)}>
+                Delete Device
+              </Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
