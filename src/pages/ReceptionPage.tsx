@@ -271,8 +271,8 @@ export function ReceptionPage() {
                 ) : (
                   <ul className="space-y-2">
                     {visitors.map((visitor) => (
-                      <li key={visitor.id} className="flex items-start justify-between gap-2.5 rounded-lg border border-border bg-surface-muted p-2.5">
-                        <div className="min-w-0">
+                      <li key={visitor.id} className="flex flex-wrap items-start justify-between gap-2.5 rounded-lg border border-border bg-surface-muted p-2.5">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{visitor.fullName}</p>
                           <p className="text-sm text-text-secondary">
                             {visitor.hostName || visitor.purposeId.replace(/_/g, ' ')}

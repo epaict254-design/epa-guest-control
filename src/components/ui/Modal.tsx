@@ -57,11 +57,11 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md', c
   if (!isOpen) return null;
 
   const sizeClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    full: 'max-w-4xl',
+    sm: 'sm:max-w-sm',
+    md: 'sm:max-w-md',
+    lg: 'sm:max-w-lg',
+    xl: 'sm:max-w-xl',
+    full: 'sm:max-w-4xl',
   };
 
   return (
@@ -72,13 +72,12 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md', c
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border-strong sm:hidden" aria-hidden="true" />
         {(title || showCloseButton) && (
           <div className="modal-header">
-            {title && <h2 id="modal-title" className="text-lg font-semibold text-text-primary">{title}</h2>}
+            {title && <h2 id="modal-title" className="text-base font-semibold text-text-primary">{title}</h2>}
             {showCloseButton && (
-              <button type="button" onClick={onClose} className="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
-                <X className="w-5 h-5" />
+              <button type="button" onClick={onClose} className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-hover hover:text-text-primary" aria-label="Close">
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>

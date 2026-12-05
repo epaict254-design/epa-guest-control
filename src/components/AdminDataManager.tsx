@@ -164,18 +164,18 @@ export function AdminDataManager() {
     },
   });
 
-  const allRows = recordsQuery.data ?? [];
   const filteredRows = useMemo(() => {
+    const rows = recordsQuery.data ?? [];
     const q = search.trim().toLowerCase();
-    if (!q) return allRows;
-    return allRows.filter(
+    if (!q) return rows;
+    return rows.filter(
       (row) =>
         row.title.toLowerCase().includes(q) ||
         row.subtitle.toLowerCase().includes(q) ||
         row.badge.toLowerCase().includes(q) ||
         row.id.toLowerCase().includes(q),
     );
-  }, [allRows, search]);
+  }, [recordsQuery.data, search]);
 
   const activeMeta = ENTITY_OPTIONS.find((opt) => opt.id === entity)!;
   const activePurgeMeta = PURGE_SCOPES.find((opt) => opt.value === purgeScope)!;

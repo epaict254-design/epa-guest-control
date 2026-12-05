@@ -209,12 +209,12 @@ export function Layout() {
               <button
                 type="button"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex min-h-11 items-center gap-2 rounded-xl py-1 pr-2 pl-1 transition-colors hover:bg-surface-hover"
+                className="flex min-h-9 items-center gap-2 rounded-lg py-1 pr-2 pl-1 transition-colors hover:bg-surface-hover"
                 aria-expanded={userMenuOpen}
                 aria-haspopup="true"
                 aria-label="Account menu"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
                   {initials || <User className="h-4 w-4" aria-hidden="true" />}
                 </span>
                 <span className="hidden min-w-0 text-left leading-tight md:block">

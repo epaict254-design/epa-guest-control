@@ -125,7 +125,9 @@ export function useGlobalRealtimeSync(): RealtimeStatus {
       void queryClient.invalidateQueries({ queryKey: ['gate', 'cleared-visits'] });
       void queryClient.invalidateQueries({ queryKey: ['reception', 'visitors'] });
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['manager', 'audit'] });
       void queryClient.invalidateQueries({ queryKey: ['handover'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'records'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     };
 
@@ -135,26 +137,33 @@ export function useGlobalRealtimeSync(): RealtimeStatus {
       void queryClient.invalidateQueries({ queryKey: ['reception', 'personal-items'] });
       void queryClient.invalidateQueries({ queryKey: ['supervisor', 'issued-items'] });
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['manager', 'audit'] });
       void queryClient.invalidateQueries({ queryKey: ['handover'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'records'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     };
 
     const invalidateHandover = () => {
       void queryClient.invalidateQueries({ queryKey: ['handover'] });
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['manager', 'audit'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'records'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     };
 
     const invalidateAdmin = () => {
       void queryClient.invalidateQueries({ queryKey: ['admin'] });
       void queryClient.invalidateQueries({ queryKey: ['gate', 'devices'] });
+      void queryClient.invalidateQueries({ queryKey: ['reception', 'devices'] });
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
     };
 
     const invalidateAssetPasses = () => {
       void queryClient.invalidateQueries({ queryKey: ['asset-passes'] });
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['manager', 'audit'] });
       void queryClient.invalidateQueries({ queryKey: ['handover'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'records'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     };
 

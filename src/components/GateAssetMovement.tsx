@@ -790,7 +790,7 @@ export function GateAssetMovement({
           if (!releaseMutation.isPending) setReleaseTarget(null);
         }}
         title={releaseTarget ? `Security Check · ${releaseTarget.pass_number}` : 'Security Check'}
-        size="sm"
+        size="md"
         closeOnOverlayClick={!releaseMutation.isPending}
       >
         {releaseTarget && (
@@ -868,7 +868,7 @@ export function GateAssetMovement({
           if (!returnMutation.isPending) setReturnTarget(null);
         }}
         title={returnTarget ? `Log Return · ${returnTarget.pass_number}` : 'Log Asset Return'}
-        size="sm"
+        size="md"
         closeOnOverlayClick={!returnMutation.isPending}
       >
         {returnTarget && (
@@ -912,7 +912,7 @@ export function GateAssetMovement({
           if (!incomingExitMutation.isPending) setExitTarget(null);
         }}
         title={exitTarget ? `Sign Out Vendor Gear · ${exitTarget.pass_number}` : 'Sign Out Vendor Gear'}
-        size="sm"
+        size="md"
         closeOnOverlayClick={!incomingExitMutation.isPending}
       >
         {exitTarget && (

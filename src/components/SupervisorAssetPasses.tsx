@@ -98,7 +98,12 @@ export function SupervisorAssetPasses({
   const [movementType, setMovementType] = useState<AssetMovementType>('repair');
   const [isReturnable, setIsReturnable] = useState(true);
   const [expectedReturnDate, setExpectedReturnDate] = useState('');
-  const [issuingDepartment, setIssuingDepartment] = useState(() => defaultDepartmentForHod(hodOffice));
+  const [issuingDepartment, setIssuingDepartment] = useState('');
+  const [departmentTouched, setDepartmentTouched] = useState(false);
+
+  const effectiveIssuingDept = departmentTouched
+    ? issuingDepartment
+    : (defaultDepartmentForHod(hodOffice) || issuingDepartment);
   const [organizationCompany, setOrganizationCompany] = useState('');
   const [vehicleRegNo, setVehicleRegNo] = useState('');
   const [requesteeName, setRequesteeName] = useState('');
@@ -198,7 +203,7 @@ export function SupervisorAssetPasses({
       return;
     }
 
-    const effectiveDept = issuingDepartment || defaultDepartmentForHod(hodOffice);
+    const effectiveDept = effectiveIssuingDept;
     if (!effectiveDept) {
       setFormError('Select the issuing hotel department.');
       return;
@@ -334,8 +339,11 @@ export function SupervisorAssetPasses({
             />
             <Select
               label="Issuing department"
-              value={issuingDepartment || defaultDepartmentForHod(hodOffice)}
-              onChange={(event) => setIssuingDepartment(event.target.value)}
+              value={effectiveIssuingDept}
+              onChange={(event) => {
+                setIssuingDepartment(event.target.value);
+                setDepartmentTouched(true);
+              }}
               options={ASSET_DEPARTMENTS}
               placeholder="Select department"
             />
@@ -661,7 +669,7 @@ export function SupervisorAssetPasses({
           if (!confirmReturnMutation.isPending) setConfirmPass(null);
         }}
         title={confirmPass ? `Confirm Receipt · ${confirmPass.pass_number}` : 'Confirm Receipt'}
-        size="sm"
+        size="md"
         closeOnOverlayClick={!confirmReturnMutation.isPending}
       >
         {confirmPass && (

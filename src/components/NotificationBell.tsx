@@ -122,7 +122,7 @@ export function NotificationBell({ realtimeStatus }: { realtimeStatus: RealtimeS
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary"
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={open}
         aria-haspopup="true"
@@ -136,7 +136,7 @@ export function NotificationBell({ realtimeStatus }: { realtimeStatus: RealtimeS
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-xl border border-border bg-surface shadow-xl animate-scale-in sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 sm:origin-top-right">
+        <div className="fixed inset-x-3 top-15 z-50 overflow-hidden rounded-xl border border-border bg-surface shadow-xl animate-scale-in sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-96 sm:origin-top-right">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div className="flex items-center gap-2">
               <p className="font-display text-sm font-semibold text-text-primary">Notifications</p>

@@ -183,8 +183,9 @@
   }
 
   .modal-overlay {
-    @apply fixed inset-0 z-50 flex items-end justify-center bg-overlay backdrop-blur-sm animate-fade-in sm:items-center;
-    padding: 0;
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm animate-fade-in;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
   }
   @media (min-width: 640px) {
     .modal-overlay {
@@ -193,11 +194,10 @@
     }
   }
   .modal-content {
-    @apply w-full max-w-2xl overflow-y-auto rounded-t-xl bg-surface shadow-xl outline-none animate-sheet-in focus-visible:ring-0 sm:rounded-xl sm:animate-scale-in;
-    max-height: min(92vh, 92dvh);
+    @apply w-full max-w-full overflow-y-auto rounded-xl bg-surface shadow-xl outline-none animate-scale-in focus-visible:ring-0;
+    max-height: min(90vh, 90dvh);
     min-width: 0;
     overscroll-behavior-y: contain;
-    padding-bottom: env(safe-area-inset-bottom);
   }
   .modal-header {
     @apply sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur sm:items-center sm:px-5;

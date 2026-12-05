@@ -36,17 +36,18 @@ const roleOptions = [
 
 const rolePermissions = [
   ['Log Visitor Arrivals', true, false, false, true, true],
-  ['Release Visitors', true, false, false, true, false],
+  ['Release Visitors', true, false, false, true, true],
   ['View All Visitors', false, true, false, true, true],
   ['Clear/Undo Visitors', false, true, false, true, false],
   ['Request Staff Items', true, true, true, true, false],
-  ['Authorise Items', false, false, true, true, false],
-  ['Release Staff Items', true, false, false, true, false],
-  ['Personal Items', true, false, false, false, false],
+  ['Authorise Staff Items', false, false, true, true, false],
+  ['Release Staff Items', true, false, false, true, true],
+  ['Personal Items Custody', true, false, false, false, false],
+  ['Hotel Asset Passes (Authorise & Confirm Return)', false, false, true, true, true],
+  ['Gate Asset Movement (Release, Return & Vendor Gear)', true, false, false, true, true],
   ['Shift Handover', true, true, false, true, true],
-  ['View Reports', false, false, false, true, true],
-  ['View Audit Logs', false, false, false, true, true],
-  ['Manage Users / Devices / Settings', false, false, false, false, true],
+  ['View Reports & Audit Logs', false, false, false, true, true],
+  ['Manage Users, Devices, Settings & Data Cleanup', false, false, false, false, true],
   ['Override Status', false, false, false, true, false],
 ] as const;
 
@@ -266,7 +267,7 @@ export function AdminPage() {
 
       <TabPanel id="roles" activeTab={activeTab}>
         <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Role Permissions</h2></CardHeader>
+          <CardHeader><h2 className="text-[15px] font-semibold">Role Permissions</h2></CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
               <table className="table min-w-[760px]">
@@ -347,7 +348,7 @@ export function AdminPage() {
 
       <TabPanel id="reference" activeTab={activeTab}>
         <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Reference Data</h2></CardHeader>
+          <CardHeader><h2 className="text-[15px] font-semibold">Reference Data</h2></CardHeader>
           <CardContent className="space-y-3 text-sm text-text-secondary">
             <p>Visit purposes and arrival modes are currently validated by database constraints and are not stored in editable reference-data tables.</p>
             <p>Changes to those options require an audited database migration so existing visit records remain valid. No mock add/edit controls are shown here.</p>
