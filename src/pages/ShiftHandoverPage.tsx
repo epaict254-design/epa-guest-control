@@ -168,9 +168,9 @@ export function ShiftHandoverPage() {
             ]
           : []),
       ].map(([label, count]) => (
-        <div key={label} className="rounded-xl border border-border bg-surface-muted p-3">
-          <p className="text-xs text-text-muted">{label}</p>
-          <p className="text-lg font-bold text-primary">{count}</p>
+        <div key={label} className="rounded-lg border border-border bg-surface-muted p-2.5">
+          <p className="text-[11px] text-text-muted">{label}</p>
+          <p className="text-base font-bold text-primary">{count}</p>
         </div>
       ))}
     </div>
@@ -212,11 +212,11 @@ export function ShiftHandoverPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div className="space-y-3">
+      <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Shift Handover</h1>
-          <p className="text-text-secondary">Record an operational snapshot, handover notes, and incoming acknowledgements.</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Shift Handover</h1>
+          <p className="text-sm text-text-secondary">Record an operational snapshot, handover notes, and incoming acknowledgements.</p>
         </div>
         <div className="flex items-center gap-3">
           {isManager && (

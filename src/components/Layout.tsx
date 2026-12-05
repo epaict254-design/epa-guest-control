@@ -107,33 +107,33 @@ export function Layout() {
         id="app-navigation"
         aria-label="Application sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 max-w-[calc(100vw-3rem)] transform bg-primary-dark text-white transition-transform duration-300 ease-out lg:w-64 lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 w-64 max-w-[calc(100vw-3rem)] transform bg-primary-dark text-white transition-transform duration-300 ease-out lg:w-60 lg:translate-x-0',
           sidebarOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
         )}
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center justify-between gap-3 px-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm">
+          <div className="flex h-14 items-center justify-between gap-2.5 px-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs">
                 <img src="/epashikino-logo.png" alt="" className="h-full w-full object-contain" />
               </div>
               <div className="min-w-0 leading-tight">
-                <p className="truncate font-display text-[15px] font-semibold">Epashikino</p>
-                <p className="truncate text-[11px] tracking-wider text-secondary-light/80 uppercase">Resort &amp; Spa</p>
+                <p className="truncate font-display text-sm font-semibold">Epashikino</p>
+                <p className="truncate text-[10px] tracking-wider text-secondary-light/80 uppercase">Resort &amp; Spa</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
               aria-label="Close navigation menu"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 pt-4 pb-4 scrollbar-thin" aria-label="Main navigation">
-            <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-white/40 uppercase">Operations</p>
+          <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 pt-3 pb-3 scrollbar-thin" aria-label="Main navigation">
+            <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-white/40 uppercase">Operations</p>
             {filteredNav.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href || location.pathname.startsWith(item.href);
@@ -142,54 +142,54 @@ export function Layout() {
                   key={item.name}
                   to={item.href}
                   className={cn(
-                    'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
+                    'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors',
                     isActive ? 'bg-white/10 text-white' : 'text-white/65 hover:bg-white/5 hover:text-white'
                   )}
                   onClick={() => setSidebarOpen(false)}
                   aria-current={isActive ? 'page' : undefined}
                 >
-                  {isActive && <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-secondary" aria-hidden="true" />}
+                  {isActive && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-secondary" aria-hidden="true" />}
                   <span
                     className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors',
                       isActive ? 'bg-secondary text-primary-dark' : 'bg-white/5 text-white/70 group-hover:text-white'
                     )}
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-medium">{item.name}</span>
-                    <span className="block truncate text-xs text-white/45">{item.description}</span>
+                    <span className="block font-medium leading-snug">{item.name}</span>
+                    <span className="block truncate text-[11px] text-white/45">{item.description}</span>
                   </span>
                 </NavLink>
               );
             })}
           </nav>
 
-          <div className="border-t border-white/10 p-3">
+          <div className="border-t border-white/10 p-2.5">
             <NavLink
               to="/profile"
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-white/5"
+              className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-white/5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary/20 text-sm font-semibold text-secondary-light ring-1 ring-secondary/30">
-                {initials || <User className="h-5 w-5" aria-hidden="true" />}
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary/20 text-xs font-semibold text-secondary-light ring-1 ring-secondary/30">
+                {initials || <User className="h-4 w-4" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{profile?.displayName}</span>
-                <span className="block truncate text-xs text-white/50 capitalize">{roleLabel}</span>
+                <span className="block truncate text-[13px] font-medium">{profile?.displayName}</span>
+                <span className="block truncate text-[11px] text-white/50 capitalize">{roleLabel}</span>
               </span>
             </NavLink>
           </div>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/85 px-3 backdrop-blur-md sm:px-4 lg:px-6">
+      <div className="flex min-w-0 flex-1 flex-col lg:ml-60">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/85 px-3 backdrop-blur-md sm:px-4 lg:px-5">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover lg:hidden"
             aria-label="Open navigation menu"
             aria-controls="app-navigation"
             aria-expanded={sidebarOpen}
@@ -198,8 +198,8 @@ export function Layout() {
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-base font-semibold text-text-primary">{currentSection}</p>
-            <p className="hidden truncate text-xs text-text-muted sm:block">{todayFormat.format(new Date())}</p>
+            <p className="truncate font-display text-sm font-semibold text-text-primary sm:text-[15px]">{currentSection}</p>
+            <p className="hidden truncate text-[11px] text-text-muted sm:block">{todayFormat.format(new Date())}</p>
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
@@ -265,8 +265,8 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-3 py-4 sm:px-4 sm:py-5 lg:px-6 lg:py-6">
-          <div className="mx-auto w-full max-w-[1440px] min-w-0 animate-fade-in" key={location.pathname}>
+        <main className="min-w-0 flex-1 px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-4">
+          <div className="mx-auto w-full max-w-[1360px] min-w-0 animate-fade-in" key={location.pathname}>
             <Outlet />
           </div>
         </main>

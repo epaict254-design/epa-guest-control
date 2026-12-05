@@ -68,7 +68,7 @@ function SettingsEditor({ initial, onSave, saving }: {
 
   return (
     <Card>
-      <CardHeader><h2 className="text-lg font-semibold">System Settings</h2></CardHeader>
+      <CardHeader><h2 className="text-[15px] font-semibold">System Settings</h2></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Hotel Name" value={settings.hotel_name} onChange={(event) => update('hotel_name', event.target.value)} required maxLength={120} />
@@ -177,11 +177,11 @@ export function AdminPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">ICT Administration</h1>
-          <p className="text-text-secondary">Manage staff access, devices, and persisted system settings</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">ICT Administration</h1>
+          <p className="text-sm text-text-secondary">Manage staff access, devices, and persisted system settings</p>
         </div>
         <Badge variant="secondary" dot>ICT Admin</Badge>
       </div>

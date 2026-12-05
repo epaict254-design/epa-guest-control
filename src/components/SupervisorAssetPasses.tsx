@@ -307,19 +307,19 @@ export function SupervisorAssetPasses({
           : historyPasses;
 
   return (
-    <div className="grid gap-4 xl:grid-cols-12">
+    <div className="grid gap-3 xl:grid-cols-12">
       {/* Left: Property Removal / Request Form */}
       <Card className="xl:col-span-5">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold">Property Removal / Request Pass</h2>
+              <h2 className="text-[15px] font-semibold">Property Removal / Request Pass</h2>
               <p className="text-xs text-text-muted">Authorise hotel assets leaving for repair, hire, or disposal</p>
             </div>
             <Badge variant="primary">Outgoing Asset</Badge>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
               label="Movement type"
@@ -510,7 +510,7 @@ export function SupervisorAssetPasses({
               key={tab.id}
               type="button"
               onClick={() => setQueueFilter(tab.id as typeof queueFilter)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                 queueFilter === tab.id
                   ? 'border-primary bg-primary text-white shadow-xs'
                   : 'border-border bg-surface text-text-secondary hover:bg-surface-hover hover:text-text-primary'
@@ -548,7 +548,7 @@ export function SupervisorAssetPasses({
                 return (
                   <div
                     key={pass.id}
-                    className={`space-y-2 rounded-xl border p-4 ${
+                    className={`space-y-1.5 rounded-lg border p-3 ${
                       overdue
                         ? 'border-danger/40 bg-danger/5'
                         : pass.status === 'returned_at_gate'

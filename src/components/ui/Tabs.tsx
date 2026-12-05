@@ -34,16 +34,16 @@ export function Tabs({ tabs, activeTab, onChange, className, variant = 'underlin
               id={`${tab.id}-trigger`}
               onClick={() => onChange(tab.id)}
               className={cn(
-                'inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium transition-all duration-150',
+                'inline-flex min-h-8.5 shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium transition-all duration-150',
                 isPills
                   ? cn(
-                      'rounded-lg px-3.5 py-2',
+                      'rounded-lg px-3 py-1.5',
                       isActive
-                        ? 'bg-primary text-white shadow-sm'
+                        ? 'bg-primary text-white shadow-xs'
                         : 'text-text-secondary hover:bg-surface-hover hover:text-text-primary'
                     )
                   : cn(
-                      '-mb-px border-b-2 px-3 py-2.5',
+                      '-mb-px border-b-2 px-2.5 py-2',
                       isActive
                         ? 'border-primary text-primary'
                         : 'border-transparent text-text-secondary hover:border-border-strong hover:text-text-primary'

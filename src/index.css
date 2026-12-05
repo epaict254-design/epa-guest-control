@@ -86,7 +86,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-10 select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-9 select-none items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
     @apply bg-primary text-white shadow-sm hover:bg-primary-light focus-visible:ring-primary;
@@ -104,35 +104,35 @@
     @apply border border-border-strong bg-surface text-text-primary shadow-xs hover:border-primary/40 hover:bg-surface-muted focus-visible:ring-primary;
   }
   .btn-sm {
-    @apply min-h-8 rounded-md px-3 py-1.5 text-xs;
+    @apply min-h-7 rounded-md px-2.5 py-1 text-xs;
   }
   .btn-lg {
-    @apply min-h-12 px-6 py-3 text-base;
+    @apply min-h-10 px-5 py-2 text-sm;
   }
   .btn-icon {
-    @apply min-h-10 min-w-10 p-2;
+    @apply min-h-8 min-w-8 p-1.5;
   }
 
   .input {
-    @apply w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-text-primary shadow-xs transition-all duration-150 placeholder:text-text-muted/80 hover:border-text-muted/50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted;
-    min-height: 44px;
+    @apply w-full rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-[13px] text-text-primary shadow-xs transition-all duration-150 placeholder:text-text-muted/80 hover:border-text-muted/50 focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-text-muted;
+    min-height: 36px;
   }
   .input-error {
     @apply border-danger focus:border-danger focus:ring-danger/15;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-text-primary;
+    @apply mb-1 block text-xs font-medium text-text-secondary;
   }
   .card {
-    @apply overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow duration-200;
+    @apply overflow-hidden rounded-xl border border-border bg-surface shadow-xs transition-shadow duration-200;
     min-width: 0;
   }
   .card-elevated {
-    @apply overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-lg;
+    @apply overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-md;
     min-width: 0;
   }
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset;
   }
   .badge-primary {
     @apply bg-primary/8 text-primary ring-primary/15;
@@ -159,13 +159,13 @@
     -webkit-overflow-scrolling: touch;
   }
   .table {
-    @apply w-full text-sm;
+    @apply w-full text-[13px];
   }
   .table th {
-    @apply border-b border-border bg-surface-muted px-4 py-3 text-left text-xs font-semibold tracking-wide text-text-muted uppercase whitespace-nowrap;
+    @apply border-b border-border bg-surface-muted px-3 py-2 text-left text-[11px] font-semibold tracking-wide text-text-muted uppercase whitespace-nowrap;
   }
   .table td {
-    @apply border-b border-border px-4 py-3 align-middle;
+    @apply border-b border-border px-3 py-2 align-middle;
   }
   .table tbody tr {
     @apply transition-colors hover:bg-surface-muted;
@@ -175,7 +175,7 @@
   }
 
   .tab {
-    @apply inline-flex min-h-11 max-w-full items-center border-b-2 border-transparent px-3 py-2.5 text-left text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary;
+    @apply inline-flex min-h-9 max-w-full items-center border-b-2 border-transparent px-2.5 py-2 text-left text-[13px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary;
     white-space: normal;
   }
   .tab-active {
@@ -193,20 +193,20 @@
     }
   }
   .modal-content {
-    @apply w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-surface shadow-xl outline-none animate-sheet-in focus-visible:ring-0 sm:rounded-2xl sm:animate-scale-in;
+    @apply w-full max-w-2xl overflow-y-auto rounded-t-xl bg-surface shadow-xl outline-none animate-sheet-in focus-visible:ring-0 sm:rounded-xl sm:animate-scale-in;
     max-height: min(92vh, 92dvh);
     min-width: 0;
     overscroll-behavior-y: contain;
     padding-bottom: env(safe-area-inset-bottom);
   }
   .modal-header {
-    @apply sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-surface/95 px-5 py-4 backdrop-blur sm:items-center sm:px-6;
+    @apply sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur sm:items-center sm:px-5;
   }
   .modal-body {
-    @apply px-5 py-5 sm:px-6;
+    @apply px-4 py-4 sm:px-5;
   }
   .modal-footer {
-    @apply -mx-5 -mb-5 mt-5 flex flex-col-reverse gap-2 border-t border-border bg-surface-muted px-5 py-4 sm:-mx-6 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-3 sm:px-6;
+    @apply -mx-4 -mb-4 mt-4 flex flex-col-reverse gap-2 border-t border-border bg-surface-muted px-4 py-3 sm:-mx-5 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-2.5 sm:px-5;
   }
   .modal-content > .modal-footer {
     @apply m-0;

@@ -107,11 +107,11 @@ export function SupervisorPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Supervisor Dashboard</h1>
-          <p className="text-text-secondary">
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Supervisor Dashboard</h1>
+          <p className="text-sm text-text-secondary">
             Authorise hotel asset movements (repair, hiring, disposal) and review staff-issued items
           </p>
         </div>
@@ -122,7 +122,7 @@ export function SupervisorPage() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-4">
+        <CardContent className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] max-w-md flex-1">
             <Select
               ref={hodSelectRef}
@@ -214,7 +214,7 @@ export function SupervisorPage() {
                 ) : (
                   <ul className="divide-y divide-border">
                     {tabItems.map((item) => (
-                      <li key={item.id} className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center">
+                      <li key={item.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="font-semibold">{item.description}</p>

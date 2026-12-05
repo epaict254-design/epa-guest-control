@@ -47,11 +47,11 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="space-y-4 max-w-3xl">
+    <div className="space-y-3 max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Profile & Settings</h1>
-          <p className="text-text-secondary">Manage your account and preferences</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Profile &amp; Settings</h1>
+          <p className="text-sm text-text-secondary">Manage your account and preferences</p>
         </div>
       </div>
 

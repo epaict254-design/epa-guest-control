@@ -330,8 +330,8 @@ export function GateAssetMovement({
     .slice(0, 25);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap gap-2">
           {[
             { id: 'outgoing', label: 'Outgoing Passes & Returns', count: awaitingRelease.length + outsidePasses.length },
@@ -342,7 +342,7 @@ export function GateAssetMovement({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id as typeof subTab)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                 subTab === tab.id
                   ? 'border-primary bg-primary text-white shadow-xs'
                   : 'border-border bg-surface text-text-secondary hover:bg-surface-hover hover:text-text-primary'
@@ -371,19 +371,19 @@ export function GateAssetMovement({
       )}
 
       {subTab === 'outgoing' && (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           {/* Authorised Passes Ready for Gate Check */}
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold">Authorised to Leave Premises</h2>
+                  <h2 className="text-[15px] font-semibold">Authorised to Leave Premises</h2>
                   <p className="text-xs text-text-muted">Supervisor-approved passes awaiting physical Security Check</p>
                 </div>
                 <Badge variant="primary" dot>{awaitingRelease.length} ready</Badge>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2.5">
               {passesQuery.isPending ? (
                 <p className="text-sm text-text-secondary">Loading authorised passes…</p>
               ) : awaitingRelease.length === 0 ? (
@@ -431,13 +431,13 @@ export function GateAssetMovement({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold">Hotel Assets Outside (Awaiting Return)</h2>
+                  <h2 className="text-[15px] font-semibold">Hotel Assets Outside (Awaiting Return)</h2>
                   <p className="text-xs text-text-muted">Log return here when repair or hired-out items arrive back at the gate</p>
                 </div>
                 <Badge variant="warning" dot>{outsidePasses.length} outside</Badge>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2.5">
               {passesQuery.isPending ? (
                 <p className="text-sm text-text-secondary">Loading active passes…</p>
               ) : outsidePasses.length === 0 ? (
@@ -498,12 +498,12 @@ export function GateAssetMovement({
       )}
 
       {subTab === 'incoming' && (
-        <div className="grid gap-4 xl:grid-cols-12">
+        <div className="grid gap-3 xl:grid-cols-12">
           <Card className="xl:col-span-5">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold">Log Incoming / Hired-In Equipment</h2>
+                  <h2 className="text-[15px] font-semibold">Log Incoming / Hired-In Equipment</h2>
                   <p className="text-xs text-text-muted">Record vendor, hired, or contractor gear entering premises</p>
                 </div>
                 <Badge variant="secondary">Vendor In</Badge>
@@ -674,7 +674,7 @@ export function GateAssetMovement({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-semibold">Vendor / Hired Equipment Currently Inside</h2>
+                  <h2 className="text-[15px] font-semibold">Vendor / Hired Equipment Currently Inside</h2>
                   <p className="text-xs text-text-muted">Verify against this list before allowing vendor gear back out</p>
                 </div>
                 <Badge variant="secondary" dot>{incomingInside.length} inside</Badge>
@@ -740,7 +740,7 @@ export function GateAssetMovement({
       {subTab === 'recent' && (
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold">Recent Asset Movement Log</h2>
+            <h2 className="text-[15px] font-semibold">Recent Asset Movement Log</h2>
           </CardHeader>
           <CardContent className="space-y-2.5">
             {recentPasses.length === 0 ? (

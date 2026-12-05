@@ -179,11 +179,11 @@ export function ReceptionPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Reception Dashboard</h1>
-          <p className="text-text-secondary">Manage visitor arrivals and monitor active visits</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Reception Dashboard</h1>
+          <p className="text-sm text-text-secondary">Manage visitor arrivals and monitor active visits</p>
         </div>
         <Badge variant="primary" dot>
           {profile?.displayName || 'Receptionist'}
@@ -192,7 +192,7 @@ export function ReceptionPage() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-4">
+        <CardContent className="flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
             <Select
               label="Reception device"
@@ -234,30 +234,30 @@ export function ReceptionPage() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.label} className="p-4">
+          <Card key={stat.label} className="p-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-text-secondary">{stat.label}</p>
-                <p className="text-2xl font-bold text-text-primary">
+                <p className="text-xs font-medium text-text-secondary">{stat.label}</p>
+                <p className="text-xl font-bold text-text-primary">
                   {insideQuery.isPending && stat.label.includes('Desk') ? '…' : stat.count}
                 </p>
               </div>
-              <div className={cn('flex h-12 w-12 items-center justify-center rounded-xl', stat.bg)}>
-                <stat.icon className={cn('h-6 w-6', stat.color)} />
+              <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', stat.bg)}>
+                <stat.icon className={cn('h-5 w-5', stat.color)} />
               </div>
             </div>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold">Visitor Clearance Board</h2>
+            <h2 className="text-[15px] font-semibold">Visitor Clearance Board</h2>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid gap-3 sm:grid-cols-2">
             {[
               { title: 'Expected at Desk', visitors: expectedAtDesk },
               { title: 'Elsewhere in Hotel', visitors: elsewhere },
@@ -271,7 +271,7 @@ export function ReceptionPage() {
                 ) : (
                   <ul className="space-y-2">
                     {visitors.map((visitor) => (
-                      <li key={visitor.id} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface-muted p-3">
+                      <li key={visitor.id} className="flex items-start justify-between gap-2.5 rounded-lg border border-border bg-surface-muted p-2.5">
                         <div className="min-w-0">
                           <p className="truncate font-medium">{visitor.fullName}</p>
                           <p className="text-sm text-text-secondary">
@@ -304,15 +304,15 @@ export function ReceptionPage() {
 
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold">Recent Arrivals</h2>
+            <h2 className="text-[15px] font-semibold">Recent Arrivals</h2>
           </CardHeader>
           <CardContent>
             {recentQuery.isPending ? (
               <p className="text-sm text-text-secondary">Loading recent arrivals…</p>
             ) : recentQuery.data?.length ? (
-              <ul className="space-y-3">
+              <ul className="space-y-2">
                 {recentQuery.data.map((visitor) => (
-                  <li key={visitor.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted p-3">
+                  <li key={visitor.id} className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-surface-muted p-2.5">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{visitor.fullName}</p>
                       <p className="truncate text-sm text-text-secondary">

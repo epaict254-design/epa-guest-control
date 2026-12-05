@@ -67,11 +67,11 @@ export function ManagerPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Manager Dashboard</h1>
-          <p className="text-text-secondary">Live reports, exceptions, and audit overview</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Manager Dashboard</h1>
+          <p className="text-sm text-text-secondary">Live reports, exceptions, and audit overview</p>
         </div>
         <Badge variant="secondary" dot>Manager</Badge>
       </div>
@@ -90,23 +90,23 @@ export function ManagerPage() {
       ]} activeTab={activeTab} onChange={setActiveTab} />
 
       <TabPanel id="overview" activeTab={activeTab}>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {metricCards.map((metric) => (
-            <Card key={metric.label} className="p-4">
-              <div className="flex items-center justify-between gap-4">
+            <Card key={metric.label} className="p-3.5">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm text-text-secondary">{metric.label}</p>
-                  <p className="text-2xl font-bold text-text-primary">
+                  <p className="text-xs font-medium text-text-secondary">{metric.label}</p>
+                  <p className="text-xl font-bold text-text-primary">
                     {dashboardQuery.isPending ? '—' : metric.value ?? '—'}
                   </p>
                 </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">{metric.icon}</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">{metric.icon}</div>
               </div>
             </Card>
           ))}
         </div>
-        <Card className="mt-6">
-          <CardHeader><h2 className="text-lg font-semibold">Recent Exceptions</h2></CardHeader>
+        <Card className="mt-4">
+          <CardHeader><h2 className="text-[15px] font-semibold">Recent Exceptions</h2></CardHeader>
           <CardContent>
             {(dashboard?.exceptions ?? []).slice(0, 8).map((exception) => (
               <div key={`${exception.type}-${exception.id}`} className="flex flex-col justify-between gap-2 border-b border-border py-3 last:border-0 sm:flex-row sm:items-center">
@@ -132,15 +132,15 @@ export function ManagerPage() {
       <TabPanel id="reports" activeTab={activeTab}>
         <Card>
           <CardHeader>
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <h2 className="text-lg font-semibold">Operational Reports</h2>
-                <p className="text-sm text-text-secondary">CSV exports use records from the selected date onward.</p>
+                <h2 className="text-[15px] font-semibold">Operational Reports</h2>
+                <p className="text-xs text-text-secondary">CSV exports use records from the selected date onward.</p>
               </div>
               <Input label="From date (EAT)" type="date" value={fromDate} max={maxReportDate} onChange={(event) => setFromDate(event.target.value)} />
             </div>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid gap-3 sm:grid-cols-2">
             {([
               ['visitors', 'Visitor Log Report', 'Arrivals, clearances, and releases'],
               ['issued_items', 'Staff Item Report', 'Issued items and authorisation status'],
@@ -170,7 +170,7 @@ export function ManagerPage() {
 
       <TabPanel id="exceptions" activeTab={activeTab}>
         <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Current Exceptions</h2></CardHeader>
+          <CardHeader><h2 className="text-[15px] font-semibold">Current Exceptions</h2></CardHeader>
           <CardContent>
             {(dashboard?.exceptions ?? []).map((exception) => (
               <div key={`${exception.type}-${exception.id}`} className="flex flex-col justify-between gap-3 border-b border-border py-4 last:border-0 sm:flex-row sm:items-center">
@@ -197,7 +197,7 @@ export function ManagerPage() {
 
       <TabPanel id="audit" activeTab={activeTab}>
         <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Audit Log (Read-only)</h2></CardHeader>
+          <CardHeader><h2 className="text-[15px] font-semibold">Audit Log (Read-only)</h2></CardHeader>
           <CardContent>
             {auditQuery.error && <p role="alert" className="mb-3 text-danger">Could not load audit log: {auditQuery.error instanceof Error ? auditQuery.error.message : 'Please retry.'}</p>}
             {auditQuery.isPending ? <p className="text-sm text-text-secondary">Loading audit log…</p> : (

@@ -544,11 +544,11 @@ export function GatePage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">Gate Control</h1>
-          <p className="text-text-secondary">Record arrivals, verify release checklists, and control staff items</p>
+          <h1 className="text-xl font-bold text-text-primary sm:text-2xl">Gate Control</h1>
+          <p className="text-sm text-text-secondary">Record arrivals, verify release checklists, and control staff &amp; hotel assets</p>
         </div>
         <Badge variant="primary" dot>
           {profile?.displayName || 'Gate Officer'}
@@ -557,7 +557,7 @@ export function GatePage() {
       </div>
 
       <Card>
-        <CardContent className="flex flex-wrap items-end gap-4">
+        <CardContent className="flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
             <Select
               label="Gate device"
@@ -599,10 +599,10 @@ export function GatePage() {
       {activeTab === 'arrival' && (
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold">Visitor Check-in</h2>
+            <h2 className="text-[15px] font-semibold">Visitor Check-in</h2>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               <Input label="Visitor full name" value={arrival.fullName} onChange={(event) => setArrivalField('fullName', event.target.value)} autoComplete="off" />
               <Select label="ID type" value={arrival.idType} onChange={(event) => setArrivalField('idType', event.target.value)} options={idTypes} />
               {arrival.idType !== 'None' && (
@@ -618,8 +618,8 @@ export function GatePage() {
               )}
               <Input label="No. of visitors" type="number" min="1" value={arrival.headcount} onChange={(event) => setArrivalField('headcount', event.target.value)} />
               <Input label="Visitor badge No. (optional)" value={arrival.badgeNo} onChange={(event) => setArrivalField('badgeNo', event.target.value)} />
-              <Textarea className="md:col-span-2" label="Belongings/equipment/items declared (optional)" value={arrival.itemsIn} onChange={(event) => setArrivalField('itemsIn', event.target.value)} rows={2} />
-              <Textarea className="md:col-span-2" label="Group name (optional)" value={arrival.manifestNotes} onChange={(event) => setArrivalField('manifestNotes', event.target.value)} rows={2} />
+              <Textarea className="md:col-span-2 lg:col-span-3" label="Belongings/equipment/items declared (optional)" value={arrival.itemsIn} onChange={(event) => setArrivalField('itemsIn', event.target.value)} rows={2} />
+              <Textarea className="md:col-span-2 lg:col-span-3" label="Group name (optional)" value={arrival.manifestNotes} onChange={(event) => setArrivalField('manifestNotes', event.target.value)} rows={2} />
             </div>
 
             {repeatMatch && dismissedRepeatId !== repeatMatch.visitor_id && (
@@ -672,10 +672,10 @@ export function GatePage() {
       )}
 
       {activeTab === 'release' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <CarFront className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold">Cleared visitors awaiting gate release</h2>
+            <CarFront className="h-4 w-4 text-primary" />
+            <h2 className="text-[15px] font-semibold">Cleared visitors awaiting gate release</h2>
           </div>
           {clearedVisitsQuery.isPending ? (
             <Card><CardContent><p className="text-text-secondary">Loading cleared visitors…</p></CardContent></Card>
@@ -738,10 +738,10 @@ export function GatePage() {
       )}
 
       {activeTab === 'items' && (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3 xl:grid-cols-2">
           <Card>
-            <CardHeader><h2 className="text-lg font-semibold">Log staff item</h2></CardHeader>
-            <CardContent className="space-y-4">
+            <CardHeader><h2 className="text-[15px] font-semibold">Log staff item</h2></CardHeader>
+            <CardContent className="space-y-3">
               <Select
                 label="Item type"
                 value={item.kind}
@@ -800,9 +800,9 @@ export function GatePage() {
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <Card>
-              <CardHeader><h2 className="flex items-center gap-2 text-lg font-semibold"><ShieldAlert className="h-5 w-5 text-danger" />Do not release</h2></CardHeader>
+              <CardHeader><h2 className="flex items-center gap-2 text-[15px] font-semibold"><ShieldAlert className="h-4 w-4 text-danger" />Do not release</h2></CardHeader>
               <CardContent className="space-y-3">
                 {staffItemsQuery.isPending ? <p className="text-sm text-text-secondary">Loading staff items…</p> : null}
                 {staffItemsQuery.isError ? <p role="alert" className="text-sm text-danger">{messageOf(staffItemsQuery.error)}</p> : null}
@@ -823,8 +823,8 @@ export function GatePage() {
             </Card>
 
             <Card>
-              <CardHeader><h2 className="text-lg font-semibold">Gate hand-back / release</h2></CardHeader>
-              <CardContent className="space-y-3">
+              <CardHeader><h2 className="text-[15px] font-semibold">Gate hand-back / release</h2></CardHeader>
+              <CardContent className="space-y-2.5">
                 {authorisedItems.map((row) => (
                   <StaffItemAction key={row.id} item={row} onAction={runItemAction} disabled={!selectedDevice} actionLabel="Release authorised item" />
                 ))}

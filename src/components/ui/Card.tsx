@@ -29,7 +29,7 @@ export interface CardHeaderProps {
 
 export function CardHeader({ children, className, action }: CardHeaderProps) {
   return (
-    <div className={cn('min-w-0 px-4 py-3 sm:px-5 border-b border-border bg-surface-muted/60 flex flex-wrap items-start sm:items-center justify-between gap-3', className)}>
+    <div className={cn('min-w-0 px-3.5 py-2.5 sm:px-4 border-b border-border bg-surface-muted/60 flex flex-wrap items-start sm:items-center justify-between gap-2.5', className)}>
       <div className="min-w-0 flex-1">{children}</div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -42,7 +42,7 @@ export interface CardContentProps {
 }
 
 export function CardContent({ children, className }: CardContentProps) {
-  return <div className={cn('min-w-0 px-4 py-3.5 sm:px-5 sm:py-4', className)}>{children}</div>;
+  return <div className={cn('min-w-0 px-3.5 py-3 sm:px-4 sm:py-3.5', className)}>{children}</div>;
 }
 
 export interface CardFooterProps {
@@ -51,5 +51,5 @@ export interface CardFooterProps {
 }
 
 export function CardFooter({ children, className }: CardFooterProps) {
-  return <div className={cn('min-w-0 px-4 py-3 sm:px-5 border-t border-border flex flex-wrap items-center justify-end gap-3', className)}>{children}</div>;
+  return <div className={cn('min-w-0 px-3.5 py-2.5 sm:px-4 border-t border-border flex flex-wrap items-center justify-end gap-2.5', className)}>{children}</div>;
 }
