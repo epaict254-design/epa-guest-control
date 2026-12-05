@@ -8,6 +8,9 @@ export interface HandoverSnapshot {
   pending_issued_items: number;
   personal_items_in_custody: number;
   open_handover_notes: number;
+  assets_awaiting_gate?: number;
+  assets_out_on_pass?: number;
+  incoming_vendor_assets?: number;
 }
 
 export interface ShiftHandover {

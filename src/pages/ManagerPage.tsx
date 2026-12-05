@@ -116,7 +116,9 @@ export function ManagerPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-text-muted">{dateFormat.format(new Date(exception.at))}</span>
-                  <Badge variant={exception.type === 'overstay' ? 'danger' : 'warning'}>{exception.type === 'overstay' ? 'Overstay' : 'Pending'}</Badge>
+                  <Badge variant={exception.type === 'pending_item' ? 'warning' : 'danger'}>
+                    {exception.type === 'overstay' ? 'Overstay' : exception.type === 'asset_overdue' ? 'Overdue Asset' : 'Pending'}
+                  </Badge>
                 </div>
               </div>
             ))}
@@ -143,6 +145,7 @@ export function ManagerPage() {
               ['visitors', 'Visitor Log Report', 'Arrivals, clearances, and releases'],
               ['issued_items', 'Staff Item Report', 'Issued items and authorisation status'],
               ['personal_items', 'Personal Items Report', 'Personal items logged and returned at the gate'],
+              ['asset_passes', 'Asset Movement Report', 'Hotel assets out for repair, hire, disposal & vendor gear'],
               ['handovers', 'Shift Handover Report', 'Shift snapshots and sign-off status'],
             ] as const).map(([report, label, description]) => (
               <div key={report} className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
@@ -176,8 +179,12 @@ export function ManagerPage() {
                   <p className="text-sm text-text-muted">{exception.detail}</p>
                   <p className="mt-1 text-xs text-text-muted">{dateFormat.format(new Date(exception.at))}</p>
                 </div>
-                <Badge variant={exception.type === 'overstay' ? 'danger' : 'warning'} dot>
-                  {exception.type === 'overstay' ? 'Action required' : 'Supervisor review'}
+                <Badge variant={exception.type === 'pending_item' ? 'warning' : 'danger'} dot>
+                  {exception.type === 'overstay'
+                    ? 'Action required'
+                    : exception.type === 'asset_overdue'
+                      ? 'Asset overdue'
+                      : 'Supervisor review'}
                 </Badge>
               </div>
             ))}

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '@/lib/supabase/client';
+import { formatAssetItemsSummary, isAssetPassOverdue, type AssetPass } from '@/services/assets';
 
 export interface ManagerDashboard {
   visitorsToday: number;
@@ -7,7 +8,7 @@ export interface ManagerDashboard {
   openExceptions: number;
   exceptions: Array<{
     id: string;
-    type: 'overstay' | 'pending_item';
+    type: 'overstay' | 'pending_item' | 'asset_overdue';
     label: string;
     detail: string;
     at: string;
@@ -89,6 +90,25 @@ export async function getManagerDashboard(): Promise<ManagerDashboard> {
     at: item.created_at,
   })));
 
+  // Gracefully include overdue hotel asset passes once asset_passes migration is applied
+  const assetRes = await client
+    .from('asset_passes')
+    .select('id, pass_number, direction, movement_type, is_returnable, organization_company, issuing_department, items, expected_return_date, status, security_checked_at, created_at')
+    .in('status', ['checked_out', 'checked_in'])
+    .limit(200);
+  if (!assetRes.error && assetRes.data) {
+    for (const row of assetRes.data as AssetPass[]) {
+      if (!isAssetPassOverdue(row)) continue;
+      exceptions.push({
+        id: row.id,
+        type: 'asset_overdue',
+        label: `Overdue asset pass · ${row.pass_number}`,
+        detail: `${formatAssetItemsSummary(row.items)} · ${row.organization_company} (${row.issuing_department})`,
+        at: row.security_checked_at ?? row.created_at,
+      });
+    }
+  }
+
   return {
     visitorsToday: todayVisits.count ?? 0,
     currentlyInside: insideVisits.count ?? 0,
@@ -108,7 +128,7 @@ export async function listManagerAuditEntries(): Promise<ManagerAuditEntry[]> {
   return (data ?? []) as ManagerAuditEntry[];
 }
 
-export type ManagerReport = 'visitors' | 'issued_items' | 'personal_items' | 'handovers';
+export type ManagerReport = 'visitors' | 'issued_items' | 'personal_items' | 'handovers' | 'asset_passes';
 
 export async function getManagerReport(
   report: ManagerReport,
@@ -125,6 +145,10 @@ export async function getManagerReport(
     result = await client.from('shift_handovers')
       .select('id, department, shift_start, shift_end, outgoing_user, incoming_user, snapshot, signed_out_at, signed_in_at')
       .gte('shift_start', since).order('shift_start', { ascending: false }).limit(5000);
+  } else if (report === 'asset_passes') {
+    result = await client.from('asset_passes')
+      .select('pass_number, direction, movement_type, is_returnable, status, organization_company, vehicle_reg_no, issuing_department, requestee_name, requestee_id_no, requestee_tel, authorised_hod, expected_return_date, security_officer, security_checked_at, gate_return_officer, gate_returned_at, received_hod, received_by_name, received_at, return_remarks, items, created_at')
+      .gte('created_at', since).order('created_at', { ascending: false }).limit(5000);
   } else {
     result = await client.from('staff_items')
       .select('id, kind, staff_name, staff_id_no, custodian_name, department, description, quantity, reason, status, status_reason, requested_by, authorised_by, signed_by, created_at, completed_at')

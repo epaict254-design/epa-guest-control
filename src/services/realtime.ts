@@ -80,6 +80,36 @@ function notifyHandoverNoteChange(
   }
 }
 
+function notifyAssetPassChange(
+  payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
+  role: UserRole,
+) {
+  const row = payload.new as Record<string, unknown> | undefined;
+  const oldRow = payload.old as Record<string, unknown> | undefined;
+  if (!row) return;
+
+  const passNo = (row.pass_number as string | undefined) || 'Asset pass';
+  const company = (row.organization_company as string | undefined) || '';
+  const direction = row.direction as string | undefined;
+  const status = row.status as string | undefined;
+  const prevStatus = oldRow?.status as string | undefined;
+
+  if (payload.eventType === 'INSERT' && direction === 'outgoing' && status === 'authorised') {
+    if (role === 'gate_officer' || role === 'manager' || role === 'ict_admin') {
+      toast.info('Outgoing asset pass authorised', `${passNo}${company ? ` · ${company}` : ''} is ready for Gate Security Check.`);
+    }
+    return;
+  }
+
+  if (payload.eventType === 'UPDATE' && status !== prevStatus) {
+    if (status === 'returned_at_gate' && (role === 'supervisor' || role === 'manager' || role === 'ict_admin')) {
+      toast.warning('Asset returned at Gate', `${passNo}${company ? ` · ${company}` : ''} is awaiting department receipt.`);
+    } else if (status === 'checked_out' && (role === 'supervisor' || role === 'manager' || role === 'ict_admin')) {
+      toast.info('Asset released at Gate', `${passNo}${company ? ` · ${company}` : ''} has checked out.`);
+    }
+  }
+}
+
 export function useGlobalRealtimeSync(): RealtimeStatus {
   const queryClient = useQueryClient();
   const { user, profile } = useAuthStore();
@@ -121,6 +151,13 @@ export function useGlobalRealtimeSync(): RealtimeStatus {
       void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
     };
 
+    const invalidateAssetPasses = () => {
+      void queryClient.invalidateQueries({ queryKey: ['asset-passes'] });
+      void queryClient.invalidateQueries({ queryKey: ['manager', 'dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['handover'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    };
+
     const channel = client
       .channel(`epa-global-sync-${user.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'visits' }, (payload) => {
@@ -133,6 +170,10 @@ export function useGlobalRealtimeSync(): RealtimeStatus {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_items' }, (payload) => {
         invalidateStaffItems();
         notifyStaffItemChange(payload, role);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'asset_passes' }, (payload) => {
+        invalidateAssetPasses();
+        notifyAssetPassChange(payload, role);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'handover_notes' }, (payload) => {
         invalidateHandover();

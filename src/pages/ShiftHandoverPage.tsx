@@ -160,6 +160,13 @@ export function ShiftHandoverPage() {
         ['Pending issued items', handover.snapshot.pending_issued_items],
         ['Personal items in custody', handover.snapshot.personal_items_in_custody],
         ['Open notes', handover.snapshot.open_handover_notes],
+        ...(handover.snapshot.assets_out_on_pass !== undefined
+          ? [
+              ['Assets awaiting gate', handover.snapshot.assets_awaiting_gate ?? 0],
+              ['Hotel assets outside', handover.snapshot.assets_out_on_pass ?? 0],
+              ['Vendor gear inside', handover.snapshot.incoming_vendor_assets ?? 0],
+            ]
+          : []),
       ].map(([label, count]) => (
         <div key={label} className="rounded-xl border border-border bg-surface-muted p-3">
           <p className="text-xs text-text-muted">{label}</p>

@@ -4,6 +4,7 @@ import { listHandoverNotes } from '@/services/handover';
 import { getManagerDashboard } from '@/services/manager';
 import { listReceptionVisits } from '@/services/reception';
 import { listSupervisorIssuedItems } from '@/services/supervisor';
+import { formatAssetItemsSummary, isAssetPassOverdue, listAssetPasses } from '@/services/assets';
 
 export type NotificationSeverity = 'info' | 'success' | 'warning' | 'danger';
 
@@ -57,7 +58,7 @@ export function markAllNotificationsRead(uid: string, ids: string[]): Set<string
 export async function listRoleNotifications(role: UserRole): Promise<AppNotification[]> {
   const tasks: Array<Promise<AppNotification[]>> = [];
 
-  // Gate: cleared visitors ready for release + authorised staff items ready for release
+  // Gate: cleared visitors ready for release + authorised staff items + asset passes awaiting gate check
   if (role === 'gate_officer' || role === 'manager' || role === 'ict_admin') {
     tasks.push(
       listClearedVisits().then((visits) =>
@@ -87,6 +88,21 @@ export async function listRoleNotifications(role: UserRole): Promise<AppNotifica
           })),
       ),
     );
+    tasks.push(
+      listAssetPasses().then((passes) =>
+        passes
+          .filter((pass) => pass.direction === 'outgoing' && pass.status === 'authorised')
+          .map((pass) => ({
+            id: `gate-asset-auth-${pass.id}`,
+            category: 'gate' as const,
+            title: `Asset pass ready: ${pass.pass_number}`,
+            description: `${formatAssetItemsSummary(pass.items)} · ${pass.organization_company}`,
+            href: '/gate',
+            at: pass.authorised_at ?? pass.created_at,
+            severity: 'info' as const,
+          })),
+      ),
+    );
   }
 
   // Reception: non-resident visitors inside awaiting clearance
@@ -108,7 +124,7 @@ export async function listRoleNotifications(role: UserRole): Promise<AppNotifica
     );
   }
 
-  // Supervisor: pending staff-issued item requests
+  // Supervisor: pending staff-issued item requests + returned assets awaiting department receipt + overdue assets
   if (role === 'supervisor' || role === 'manager' || role === 'ict_admin') {
     tasks.push(
       listSupervisorIssuedItems().then((items) =>
@@ -122,6 +138,24 @@ export async function listRoleNotifications(role: UserRole): Promise<AppNotifica
             href: '/supervisor',
             at: item.created_at,
             severity: 'warning' as const,
+          })),
+      ),
+    );
+    tasks.push(
+      listAssetPasses().then((passes) =>
+        passes
+          .filter((pass) => pass.status === 'returned_at_gate' || isAssetPassOverdue(pass))
+          .map((pass) => ({
+            id: `supervisor-asset-${pass.status}-${pass.id}`,
+            category: 'supervisor' as const,
+            title:
+              pass.status === 'returned_at_gate'
+                ? `Asset returned at Gate: ${pass.pass_number}`
+                : `Overdue asset return: ${pass.pass_number}`,
+            description: `${formatAssetItemsSummary(pass.items)} · ${pass.organization_company}`,
+            href: '/supervisor',
+            at: pass.gate_returned_at ?? pass.security_checked_at ?? pass.created_at,
+            severity: pass.status === 'returned_at_gate' ? ('warning' as const) : ('danger' as const),
           })),
       ),
     );

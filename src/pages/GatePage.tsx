@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CarFront, CheckCircle, ClipboardCheck, PackageCheck, ShieldAlert, UserCheck, Users, X } from 'lucide-react';
+import { CarFront, CheckCircle, ClipboardCheck, PackageCheck, ShieldAlert, Truck, UserCheck, Users, X } from 'lucide-react';
+import { GateAssetMovement } from '@/components/GateAssetMovement';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -8,6 +9,7 @@ import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Tabs } from '@/components/ui/Tabs';
 import { toast } from '@/components/ui/Toast';
 import { useAuthStore } from '@/services/auth';
+import { listAssetPasses } from '@/services/assets';
 import { GATE_SHIFT_OFFICERS, useShiftOfficerStore, type GateShiftOfficer } from '@/services/shiftOfficer';
 import {
   checkArrival,
@@ -189,6 +191,10 @@ export function GatePage() {
     queryKey: ['gate', 'staff-items'],
     queryFn: listOpenStaffItems,
   });
+  const assetPassesQuery = useQuery({
+    queryKey: ['asset-passes'],
+    queryFn: listAssetPasses,
+  });
 
   useEffect(() => {
     hydrateForUser(user?.id ?? null);
@@ -204,6 +210,9 @@ export function GatePage() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_items' }, () => {
         void queryClient.invalidateQueries({ queryKey: ['gate', 'staff-items'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'asset_passes' }, () => {
+        void queryClient.invalidateQueries({ queryKey: ['asset-passes'] });
       })
       .subscribe();
 
@@ -260,6 +269,11 @@ export function GatePage() {
   const rejectedItems = staffItems.filter((row) => row.kind === 'issued' && row.status === 'rejected');
   const authorisedItems = staffItems.filter((row) => row.kind === 'issued' && row.status === 'authorised');
   const personalItems = staffItems.filter((row) => row.kind === 'personal' && row.status === 'in_custody');
+  const openAssetCount = (assetPassesQuery.data ?? []).filter(
+    (pass) =>
+      (pass.direction === 'outgoing' && (pass.status === 'authorised' || pass.status === 'checked_out')) ||
+      (pass.direction === 'incoming' && pass.status === 'checked_in'),
+  ).length;
 
   const setArrivalField = <K extends keyof ArrivalForm>(key: K, value: ArrivalForm[K]) => {
     setArrival((current) => ({ ...current, [key]: value }));
@@ -526,6 +540,7 @@ export function GatePage() {
     { id: 'arrival', label: 'New Arrival', icon: <Users className="h-4 w-4" /> },
     { id: 'release', label: 'Visitor Exit', icon: <ClipboardCheck className="h-4 w-4" />, count: releasedVisitors.length },
     { id: 'items', label: 'Staff Items', icon: <PackageCheck className="h-4 w-4" />, count: pendingItems.length + authorisedItems.length + personalItems.length },
+    { id: 'assets', label: 'Asset Movement', icon: <Truck className="h-4 w-4" />, count: openAssetCount },
   ];
 
   return (
@@ -823,6 +838,19 @@ export function GatePage() {
             </Card>
           </div>
         </div>
+      )}
+
+      {activeTab === 'assets' && (
+        <GateAssetMovement
+          selectedDevice={selectedDevice}
+          shiftOfficer={shiftOfficer}
+          onRequireOfficer={() => {
+            setShiftOfficerReminder(true);
+            toast.warning('Select shift officer', 'Choose Anthony, Joel, John, or Alex from the Shift officer dropdown above.');
+            shiftOfficerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            shiftOfficerRef.current?.focus();
+          }}
+        />
       )}
     </div>
   );
